@@ -21,3 +21,12 @@ curl --fail --silent --show-error --max-time 10 \
   --data '{"message":"deployed"}' \
   "http://127.0.0.1:${WEB_PORT}/api/echo"
 echo
+
+# The VM is shared: remove only this project's images, never prune everything.
+# Without --force, Docker keeps any image a container still uses.
+docker image ls --filter "reference=$IMAGE_PREFIX/*" --format '{{.Repository}}:{{.Tag}}' |
+  while read -r image; do
+    if [[ $image != *":$IMAGE_TAG" ]]; then
+      docker image rm "$image" || echo "Kept $image"
+    fi
+  done

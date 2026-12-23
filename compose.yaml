@@ -5,6 +5,7 @@ services:
     image: ${IMAGE_PREFIX:-sqa-learn}/backend:${IMAGE_TAG:-local}
     build: ./backend
     restart: unless-stopped
+    mem_limit: 256m
     healthcheck:
       test:
         - CMD
@@ -20,6 +21,7 @@ services:
     image: ${IMAGE_PREFIX:-sqa-learn}/frontend:${IMAGE_TAG:-local}
     build: ./frontend
     restart: unless-stopped
+    mem_limit: 64m
     depends_on:
       backend:
         condition: service_healthy

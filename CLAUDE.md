@@ -13,15 +13,17 @@ Done:
 - Template: React welcome page with a form that calls the FastAPI `POST /api/echo` endpoint.
 - Lint, type checks, tests and frontend build passed; echo worked through the Vite proxy.
 - CI and stage deployment workflows, Compose file, Dockerfiles, Nginx configs, deploy script.
+- Public repo `Zlody1/sqa-learn`. CI passes on `develop`, including image builds and an echo through
+  the frontend container's Nginx.
 
 Never run yet:
-- Docker image builds, both Nginx configs, `deploy/deploy.sh` and the GitHub workflows (they only
-  passed static checks). Docker wasn't available in WSL when they were written.
+- The host Nginx config, `deploy/deploy.sh`, and the stage workflow's `deploy` and `cleanup` jobs
+  (they need the staging setup). Docker isn't available in WSL.
 
 Next steps:
 1. Turn on Docker Desktop's WSL integration (uv, and Node 26 through nvm, are installed).
-2. Check CI on `develop`, the only branch pushed so far; create `master` when prod is needed.
-3. Staging setup from the README. The deploy job is skipped until `STAGE_DEPLOY_ENABLED` is `true`.
+2. Create `master` when prod is needed; `develop` is the only branch so far.
+3. Install Docker on the VM (1 GB RAM, 1 GB swap, shared), then the staging setup from the README. The deploy job is skipped until `STAGE_DEPLOY_ENABLED` is `true`.
 4. Database and login.
 
 ## Decisions by the user

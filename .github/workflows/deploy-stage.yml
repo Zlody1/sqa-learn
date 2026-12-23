@@ -65,3 +65,30 @@ jobs:
             WEB_PORT=8081 \
             REGISTRY_USER=$GITHUB_ACTOR \
             bash sqa-stage/deploy.sh"
+
+  # One push can create up to three versions per image: index, image and attestation.
+  # Keeping 30 therefore leaves at least the last 10 deployments.
+  cleanup:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [backend, frontend]
+    steps:
+      - name: Delete old image versions
+        shell: bash # turns on pipefail
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ matrix.image }}
+          KEEP: 30
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          versions="/users/$GITHUB_REPOSITORY_OWNER/packages/container/${repo,,}%2F$IMAGE/versions"
+          gh api --paginate "$versions?per_page=100" --jq '.[] | "\(.created_at) \(.id)"' > versions.txt
+          sort --reverse versions.txt | tail -n "+$((KEEP + 1))" | while read -r created id; do
+            echo "Deleting version $id from $created"
+            gh api --method DELETE "$versions/$id"
+          done
