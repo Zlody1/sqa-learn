@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Runs on the VM, next to compose.yaml. Reads a registry token from stdin.
+set -euo pipefail
+
+: "${COMPOSE_PROJECT_NAME:?}" "${IMAGE_PREFIX:?}" "${IMAGE_TAG:?}" "${WEB_PORT:?}" "${REGISTRY_USER:?}"
+export COMPOSE_PROJECT_NAME IMAGE_PREFIX IMAGE_TAG WEB_PORT
+
+cd "$(dirname "$0")"
+
+# Keep the short-lived token out of the VM's shared Docker config.
+DOCKER_CONFIG="$(mktemp -d)"
+export DOCKER_CONFIG
+trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+docker compose pull
+docker compose up --detach --no-build --wait --wait-timeout 90
+
+curl --fail --silent --show-error --max-time 10 \
+  --header 'Content-Type: application/json' \
+  --data '{"message":"deployed"}' \
+  "http://127.0.0.1:${WEB_PORT}/api/echo"
+echo

@@ -1,0 +1,67 @@
+name: Deploy stage
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-stage
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    # Skipped until the setup steps in the README are done.
+    if: vars.STAGE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: stage
+      url: https://sqa-stage.figmat.com
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless login to Google Cloud
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+      VM: ${{ vars.GCP_VM }}
+      SSH_FLAGS: --project=${{ vars.GCP_PROJECT }} --zone=${{ vars.GCP_ZONE }} --tunnel-through-iap --quiet
+    steps:
+      - uses: actions/checkout@v7
+
+      # Image names must be lowercase; repository names may not be.
+      - run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: docker compose build --push
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Copy deployment files
+        run: |
+          gcloud compute ssh "$VM" $SSH_FLAGS --command='mkdir -p sqa-stage'
+          gcloud compute scp compose.yaml deploy/deploy.sh "$VM:sqa-stage/" $SSH_FLAGS
+
+      - name: Restart containers
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$TOKEN" | gcloud compute ssh "$VM" $SSH_FLAGS --command="sudo env \
+            COMPOSE_PROJECT_NAME=sqa-stage \
+            IMAGE_PREFIX=$IMAGE_PREFIX \
+            IMAGE_TAG=$IMAGE_TAG \
+            WEB_PORT=8081 \
+            REGISTRY_USER=$GITHUB_ACTOR \
+            bash sqa-stage/deploy.sh"

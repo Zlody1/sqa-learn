@@ -1,0 +1,24 @@
+from typing import Annotated
+
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+app = FastAPI(
+    title="SQA Learn API",
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
+
+
+class EchoRequest(BaseModel):
+    message: Annotated[str, Field(min_length=1, max_length=1000)]
+
+
+class EchoResponse(BaseModel):
+    message: str
+
+
+@app.post("/api/echo")
+def echo(body: EchoRequest) -> EchoResponse:
+    return EchoResponse(message=body.message)

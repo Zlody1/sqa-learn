@@ -1,0 +1,28 @@
+# Local:  docker compose up --build   -> http://localhost:8080
+# Stage:  deploy/deploy.sh pulls prebuilt images instead of building.
+services:
+  backend:
+    image: ${IMAGE_PREFIX:-sqa-learn}/backend:${IMAGE_TAG:-local}
+    build: ./backend
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - .venv/bin/python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/openapi.json", timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    image: ${IMAGE_PREFIX:-sqa-learn}/frontend:${IMAGE_TAG:-local}
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Loopback only: on the VM the host Nginx is the public entry point.
+      - 127.0.0.1:${WEB_PORT:-8080}:8080

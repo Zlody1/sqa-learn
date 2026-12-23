@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+
+# Google credentials written by google-github-actions/auth
+gha-creds-*.json
+
+.DS_Store
+.idea/
+.vscode/
