@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Runs on the VM, next to compose.yaml. Reads a registry token from stdin.
+# Runs on the VM, next to the Compose files. Reads a registry token from stdin.
 set -euo pipefail
 
 : "${COMPOSE_PROJECT_NAME:?}" "${IMAGE_PREFIX:?}" "${IMAGE_TAG:?}" "${WEB_PORT:?}" "${REGISTRY_USER:?}"
 export COMPOSE_PROJECT_NAME IMAGE_PREFIX IMAGE_TAG WEB_PORT
-export LOG_DRIVER=journald
+export COMPOSE_FILE=compose.yaml:compose.stage.yaml
 
 cd "$(dirname "$0")"
 

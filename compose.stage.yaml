@@ -1,0 +1,12 @@
+# Added to compose.yaml on stage only (see deploy/deploy.sh): Docker Desktop has no journald.
+# Logs go to the VM's journal, and rsyslog copies them to files by tag (see deploy/logs).
+x-logging: &logging
+  driver: journald
+  options:
+    tag: "{{.Name}}"
+
+services:
+  backend:
+    logging: *logging
+  frontend:
+    logging: *logging

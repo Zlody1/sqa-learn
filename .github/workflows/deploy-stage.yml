@@ -52,7 +52,7 @@ jobs:
       - name: Copy deployment files
         run: |
           gcloud compute ssh "$VM" $SSH_FLAGS --command='mkdir -p sqa-stage'
-          gcloud compute scp compose.yaml deploy/deploy.sh "$VM:sqa-stage/" $SSH_FLAGS
+          gcloud compute scp compose.yaml compose.stage.yaml deploy/deploy.sh "$VM:sqa-stage/" $SSH_FLAGS
 
       - name: Restart containers
         env:

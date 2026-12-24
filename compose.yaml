@@ -1,9 +1,8 @@
 # Local:  docker compose up --build   -> http://localhost:8080
 # Stage:  deploy/deploy.sh pulls prebuilt images instead of building.
 x-logging: &logging
-  # Stage uses journald, so logs live on the host and outlast the containers.
-  # "local" is the default because Docker Desktop has no journald; it rotates by size.
-  driver: ${LOG_DRIVER:-local}
+  # Rotates by size. Stage replaces this in compose.stage.yaml.
+  driver: local
 
 services:
   backend:

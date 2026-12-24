@@ -50,29 +50,36 @@ Request path on the VM: host Nginx → frontend container (`127.0.0.1:8081`) →
 
 ## Staging logs
 
-Container logs go to the VM's system journal, so they outlast deployments. Connect to the VM first:
+Container logs are files on the VM, one per container and day, kept for 30 days. They outlast
+deployments, and reading them needs no sudo. Connect to the VM first:
 
 ```sh
 gcloud compute ssh <vm> --project=<project> --zone=<zone> --tunnel-through-iap
+cd /var/log/sqa-stage
 ```
 
-Watch live (Ctrl+C stops watching, not the app):
+| File | Covers |
+|---|---|
+| `backend.log`, `frontend.log` | today |
+| `backend.log-20260131` | yesterday (named after the day it covers) |
+| `backend.log-20260130.gz` | older days, compressed |
+
+Files rotate soon after midnight, so the first few lines of a day can be in the previous file.
 
 ```sh
-# Both containers together
-sudo journalctl -f CONTAINER_NAME=sqa-stage-backend-1 CONTAINER_NAME=sqa-stage-frontend-1
-# Backend only, starting with the last 100 lines
-sudo journalctl -f -n 100 CONTAINER_NAME=sqa-stage-backend-1
+# Watch both live (Ctrl+C stops watching, not the app)
+tail -f backend.log frontend.log
+# Search every day we have; zgrep reads plain and compressed files
+zgrep -hi error backend.log*
+# Search one month
+zgrep -h '" 500' backend.log-202601*
+# Count requests per day
+zgrep -c 'HTTP/1.1"' backend.log*
 ```
 
-Look back:
-
-```sh
-sudo journalctl --since "1 hour ago" CONTAINER_NAME=sqa-stage-backend-1
-sudo journalctl --since "2026-01-31 14:00" --until "2026-01-31 15:00" CONTAINER_NAME=sqa-stage-backend-1
-# Search the text, ignoring case
-sudo journalctl --since today CONTAINER_NAME=sqa-stage-backend-1 | grep -i error
-```
+How it works: containers log to the system journal, and rsyslog copies their lines to the files.
+Rotation is set in `deploy/logs/logrotate.conf`, where `rotate 30` is the number of days to keep.
+After changing anything in `deploy/logs`, repeat the logs step of the staging setup.
 
 Other places to look:
 
@@ -82,16 +89,8 @@ Other places to look:
 | Host Nginx (HTTPS problems, 502s) | `sudo tail -f /var/log/nginx/access.log /var/log/nginx/error.log` |
 | Docker itself | `sudo journalctl -u docker -b` |
 | Out-of-memory kills | `sudo journalctl -k -b \| grep -i oom` |
+| Lines missing from the files | `sudo journalctl CONTAINER_NAME=sqa-stage-backend-1` |
 | Deployments | "Deploy stage" in the repository's Actions tab |
-
-Journald deletes the oldest entries when it reaches its size limit; `journalctl --disk-usage` shows
-the current size. For logs to survive reboots, `/var/log/journal` must exist on the VM. If it doesn't:
-
-```sh
-sudo mkdir -p /var/log/journal
-sudo systemctl restart systemd-journald
-sudo journalctl --flush
-```
 
 ## Staging setup (once)
 
@@ -108,3 +107,10 @@ sudo journalctl --flush
 5. **GitHub repository variables** (Settings → Secrets and variables → Actions → Variables):
    `GCP_PROJECT`, `GCP_ZONE`, `GCP_VM`, `GCP_SERVICE_ACCOUNT`, `GCP_WORKLOAD_IDENTITY_PROVIDER`.
 6. Set `STAGE_DEPLOY_ENABLED` to `true`. Until then the deploy job is skipped.
+7. **Logs:** copy the configs to the VM, then run the setup there from your own account. That account
+   is the one that can read the logs without sudo. The script installs rsyslog and logrotate if needed.
+
+   ```sh
+   gcloud compute scp --recurse deploy/logs <vm>: --project=<project> --zone=<zone> --tunnel-through-iap
+   gcloud compute ssh <vm> --project=<project> --zone=<zone> --tunnel-through-iap --command='sudo bash logs/setup.sh'
+   ```

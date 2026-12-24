@@ -21,16 +21,16 @@ Done:
 - The VM has 1 GB RAM and 1 GB swap and is shared with other sites, so containers have memory limits.
   Its Nginx site file has the HTTPS part written in, so it differs from the one in `deploy/nginx`.
 - Each deploy removes the previous images from the VM; confirmed in the deployment logs.
-- Stage container logs go to the VM's system journal (`LOG_DRIVER=journald` in `deploy/deploy.sh`), so
-  they outlast deploys. Successful health checks are left out of the backend log
-  (`backend/app/access_log.py`). How to watch logs is in the README.
+- Successful health checks (`/api/health`) are left out of the backend log (`backend/app/access_log.py`).
+- Stage logs as files in `/var/log/sqa-stage`: containers → journal (`compose.stage.yaml`) → rsyslog →
+  daily files kept 30 days (`deploy/logs`). Tested locally with a private rsyslog and logrotate.
 
 Never run yet:
 - Deleting old images from the registry (starts above 30 versions per image).
 - Containers on the local machine: Docker isn't available in WSL.
 
 Not checked on the VM yet:
-- That logs arrive in the journal, and that `/var/log/journal` exists so they survive reboots.
+- The one-time log setup, `deploy/logs/setup.sh` (last step of the staging setup in the README).
 - That Docker and Nginx start at boot (`systemctl is-enabled docker nginx`).
 
 Next steps:
@@ -40,6 +40,7 @@ Next steps:
 
 ## Decisions by the user
 
+- Stage logs are plain files, readable without sudo, with our own retention.
 - Python backend with type hints (Go was considered), React frontend.
 - Environments: local, stage (deployed from `develop`), prod (deployed from `master`).
   Only stage for now, on an existing shared GCP VM that already runs Nginx.
