@@ -20,10 +20,18 @@ Done:
   through Workload Identity Federation, IAP and OS Login (short-lived certificates, no stored keys).
 - The VM has 1 GB RAM and 1 GB swap and is shared with other sites, so containers have memory limits.
   Its Nginx site file has the HTTPS part written in, so it differs from the one in `deploy/nginx`.
+- Each deploy removes the previous images from the VM; confirmed in the deployment logs.
+- Stage container logs go to the VM's system journal (`LOG_DRIVER=journald` in `deploy/deploy.sh`), so
+  they outlast deploys. Successful health checks are left out of the backend log
+  (`backend/app/access_log.py`). How to watch logs is in the README.
 
 Never run yet:
-- Deleting old images from the registry (starts above 30 versions per image) and from the VM.
+- Deleting old images from the registry (starts above 30 versions per image).
 - Containers on the local machine: Docker isn't available in WSL.
+
+Not checked on the VM yet:
+- That logs arrive in the journal, and that `/var/log/journal` exists so they survive reboots.
+- That Docker and Nginx start at boot (`systemctl is-enabled docker nginx`).
 
 Next steps:
 1. Turn on Docker Desktop's WSL integration (uv, and Node 26 through nvm, are installed).
