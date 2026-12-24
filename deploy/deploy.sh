@@ -4,6 +4,7 @@ set -euo pipefail
 
 : "${COMPOSE_PROJECT_NAME:?}" "${IMAGE_PREFIX:?}" "${IMAGE_TAG:?}" "${WEB_PORT:?}" "${REGISTRY_USER:?}"
 export COMPOSE_PROJECT_NAME IMAGE_PREFIX IMAGE_TAG WEB_PORT
+export LOG_DRIVER=journald
 
 cd "$(dirname "$0")"
 

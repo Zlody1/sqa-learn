@@ -48,6 +48,51 @@ cd frontend && npm run lint && npm test && npm run build
 
 Request path on the VM: host Nginx → frontend container (`127.0.0.1:8081`) → `/api` to the backend container.
 
+## Staging logs
+
+Container logs go to the VM's system journal, so they outlast deployments. Connect to the VM first:
+
+```sh
+gcloud compute ssh <vm> --project=<project> --zone=<zone> --tunnel-through-iap
+```
+
+Watch live (Ctrl+C stops watching, not the app):
+
+```sh
+# Both containers together
+sudo journalctl -f CONTAINER_NAME=sqa-stage-backend-1 CONTAINER_NAME=sqa-stage-frontend-1
+# Backend only, starting with the last 100 lines
+sudo journalctl -f -n 100 CONTAINER_NAME=sqa-stage-backend-1
+```
+
+Look back:
+
+```sh
+sudo journalctl --since "1 hour ago" CONTAINER_NAME=sqa-stage-backend-1
+sudo journalctl --since "2026-01-31 14:00" --until "2026-01-31 15:00" CONTAINER_NAME=sqa-stage-backend-1
+# Search the text, ignoring case
+sudo journalctl --since today CONTAINER_NAME=sqa-stage-backend-1 | grep -i error
+```
+
+Other places to look:
+
+| What | Where |
+|---|---|
+| Container status and health | `sudo docker ps -a --filter name=sqa-stage` |
+| Host Nginx (HTTPS problems, 502s) | `sudo tail -f /var/log/nginx/access.log /var/log/nginx/error.log` |
+| Docker itself | `sudo journalctl -u docker -b` |
+| Out-of-memory kills | `sudo journalctl -k -b \| grep -i oom` |
+| Deployments | "Deploy stage" in the repository's Actions tab |
+
+Journald deletes the oldest entries when it reaches its size limit; `journalctl --disk-usage` shows
+the current size. For logs to survive reboots, `/var/log/journal` must exist on the VM. If it doesn't:
+
+```sh
+sudo mkdir -p /var/log/journal
+sudo systemctl restart systemd-journald
+sudo journalctl --flush
+```
+
 ## Staging setup (once)
 
 1. **DNS:** point `sqa-stage.figmat.com` at the VM.
