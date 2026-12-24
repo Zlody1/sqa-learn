@@ -8,9 +8,9 @@ from app.access_log import HideHealthChecks
 @pytest.mark.parametrize(
     ("client", "method", "path", "status", "logged"),
     [
-        ("127.0.0.1:5000", "GET", "/api/openapi.json", 200, False),
-        ("127.0.0.1:5000", "GET", "/api/openapi.json", 500, True),
-        ("172.18.0.3:5000", "GET", "/api/openapi.json", 200, True),
+        ("127.0.0.1:5000", "GET", "/api/health", 200, False),
+        ("127.0.0.1:5000", "GET", "/api/health", 500, True),
+        ("172.18.0.3:5000", "GET", "/api/health", 200, True),
         ("127.0.0.1:5000", "POST", "/api/echo", 200, True),
     ],
     ids=["health check", "failed health check", "outside request", "other path"],

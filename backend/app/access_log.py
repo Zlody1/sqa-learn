@@ -10,7 +10,7 @@ class HideHealthChecks(logging.Filter):
 
     def filter(self, record: logging.LogRecord) -> bool:
         match record.args:
-            case (str(client), "GET", "/api/openapi.json", _, 200):
+            case (str(client), "GET", "/api/health", _, 200):
                 return not client.startswith("127.0.0.1:")
         return True
 

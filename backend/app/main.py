@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
@@ -21,6 +21,15 @@ class EchoRequest(BaseModel):
 
 class EchoResponse(BaseModel):
     message: str
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"] = "ok"
+
+
+@app.get("/api/health")
+async def health() -> HealthResponse:
+    return HealthResponse()
 
 
 @app.post("/api/echo")
