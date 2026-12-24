@@ -66,13 +66,6 @@ jobs:
             REGISTRY_USER=$GITHUB_ACTOR \
             bash sqa-stage/deploy.sh"
 
-      # gcloud registers a new key on every run; the account can only hold so many.
-      - name: Remove the temporary SSH key
-        if: always()
-        run: |
-          key="$HOME/.ssh/google_compute_engine.pub"
-          if [ -f "$key" ]; then gcloud compute os-login ssh-keys remove --key-file="$key"; fi
-
   # One push can create up to three versions per image: index, image and attestation.
   # Keeping 30 therefore leaves at least the last 10 deployments.
   cleanup:

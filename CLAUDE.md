@@ -7,7 +7,7 @@ Few users expected; running costs should stay close to zero.
 Setup, run and check commands are in `README.md`. This repo will be **public**: never commit
 secrets, personal data or past paper files.
 
-## Status (2026-12-23) - update this section as things change
+## Status (2026-12-24) - update this section as things change
 
 Done:
 - Template: React welcome page with a form that calls the FastAPI `POST /api/echo` endpoint.
@@ -16,15 +16,19 @@ Done:
 - Public repo `Zlody1/sqa-learn`. CI passes on `develop`, including image builds and an echo through
   the frontend container's Nginx.
 
+- Stage is live at https://sqa-stage.figmat.com and deploys on every push to `develop`. GitHub logs in
+  through Workload Identity Federation, IAP and OS Login (short-lived certificates, no stored keys).
+- The VM has 1 GB RAM and 1 GB swap and is shared with other sites, so containers have memory limits.
+  Its Nginx site file has the HTTPS part written in, so it differs from the one in `deploy/nginx`.
+
 Never run yet:
-- The host Nginx config, `deploy/deploy.sh`, and the stage workflow's `deploy` and `cleanup` jobs
-  (they need the staging setup). Docker isn't available in WSL.
+- Deleting old images from the registry (starts above 30 versions per image) and from the VM.
+- Containers on the local machine: Docker isn't available in WSL.
 
 Next steps:
 1. Turn on Docker Desktop's WSL integration (uv, and Node 26 through nvm, are installed).
 2. Create `master` when prod is needed; `develop` is the only branch so far.
-3. Install Docker on the VM (1 GB RAM, 1 GB swap, shared), then the staging setup from the README. The deploy job is skipped until `STAGE_DEPLOY_ENABLED` is `true`.
-4. Database and login.
+3. Database and login.
 
 ## Decisions by the user
 
@@ -39,8 +43,7 @@ Next steps:
 
 ## Assumptions to confirm
 
-- Stage address `sqa-stage.figmat.com` and port 8081 on the VM.
-- Images go to GitHub's container registry (free for public repos).
+- None at the moment.
 
 ## Proposed, not confirmed by the user
 
