@@ -3,6 +3,10 @@ from typing import Annotated
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from app.access_log import hide_health_checks
+
+hide_health_checks()
+
 app = FastAPI(
     title="SQA Learn API",
     docs_url="/api/docs",
