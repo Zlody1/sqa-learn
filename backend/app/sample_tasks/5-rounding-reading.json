@@ -1,0 +1,17 @@
+{
+  "id": "rounding-reading",
+  "title": "Rounding a sensor reading",
+  "subject": "Computing Science",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A weather app calculates the mean daily rainfall in millimetres and stores it in the variable $\\texttt{avgRainfall}$."
+    },
+    {
+      "type": "text",
+      "text": "Using a programming language of your choice, write code to store this value rounded to two decimal places.",
+      "marks": 2
+    }
+  ]
+}

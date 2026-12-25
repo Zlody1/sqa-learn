@@ -1,0 +1,34 @@
+{
+  "id": "triangular-garden",
+  "title": "A triangular garden",
+  "subject": "Mathematics",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A community garden is a triangle with corners $A$, $B$ and $C$. A fence runs along each side."
+    },
+    {
+      "type": "diagram",
+      "description": "Triangle ABC. Side AB is 8 metres, side AC is 11 metres and the angle at A is 52 degrees. Side BC is not labelled.",
+      "width": 11,
+      "height": 6.4,
+      "shapes": [
+        { "type": "polygon", "points": [[0, 0], [11, 0], [4.93, 6.3]] },
+        { "type": "label", "at": [0, 0], "text": "$A$", "placement": "left" },
+        { "type": "label", "at": [4.93, 6.3], "text": "$B$", "placement": "above" },
+        { "type": "label", "at": [11, 0], "text": "$C$", "placement": "right" },
+        { "type": "label", "at": [2.3, 3.3], "text": "8 m", "placement": "left" },
+        { "type": "label", "at": [5.5, 0], "text": "11 m", "placement": "below" },
+        { "type": "label", "at": [0.6, 0.6], "text": "$52^\\circ$", "placement": "right" }
+      ]
+    },
+    { "type": "text", "text": "You may use the cosine rule:" },
+    { "type": "formula", "latex": "a^2 = b^2 + c^2 - 2bc\\cos A" },
+    {
+      "type": "text",
+      "text": "Calculate the length of the fence along $BC$. Give your answer to 1 decimal place.",
+      "marks": 3
+    }
+  ]
+}

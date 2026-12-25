@@ -1,0 +1,21 @@
+{
+  "id": "rearrange-formula",
+  "title": "Changing the subject of a formula",
+  "subject": "Mathematics",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Consider the formula:"
+    },
+    {
+      "type": "formula",
+      "latex": "P = \\frac{1}{3}mr^2 + 5r"
+    },
+    {
+      "type": "text",
+      "text": "Change the subject of the formula to $m$.",
+      "marks": 3
+    }
+  ]
+}

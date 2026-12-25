@@ -1,0 +1,60 @@
+{
+  "id": "storage-tower",
+  "title": "Coordinates of a storage tower",
+  "subject": "Mathematics",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "The diagram shows a rectangular storage tower, $OABCDEFG$, relative to three-dimensional coordinate axes."
+    },
+    {
+      "type": "diagram",
+      "description": "A tall cuboid OABCDEFG positioned in 3D coordinate axes x, y and z with vertex O at the origin (0, 0, 0). The base on the xy-plane has corners O, A(6, 0, 0) on the x-axis, B(6, 2, 0), and hidden corner C(0, 2, 0) on the y-axis. The top face directly above has corners D above O, E above A, F above B, and G(0, 2, 9) above C. Hidden edges OC, CB and CG are drawn dashed.",
+      "width": 14,
+      "height": 18.5,
+      "shapes": [
+        { "type": "line", "start": [2.0, 1.5], "end": [4.6, 3.7], "dashed": true },
+        { "type": "line", "start": [4.6, 3.7], "end": [10.6, 3.7], "dashed": true },
+        { "type": "line", "start": [4.6, 3.7], "end": [4.6, 14.95], "dashed": true },
+        { "type": "line", "start": [4.6, 3.7], "end": [12.6, 10.47], "arrow": true },
+        { "type": "line", "start": [2.0, 1.5], "end": [8.0, 1.5] },
+        { "type": "line", "start": [8.0, 1.5], "end": [11.5, 1.5], "arrow": true },
+        { "type": "line", "start": [2.0, 1.5], "end": [2.0, 12.75] },
+        { "type": "line", "start": [2.0, 12.75], "end": [2.0, 17.5], "arrow": true },
+        { "type": "line", "start": [8.0, 1.5], "end": [10.6, 3.7] },
+        { "type": "line", "start": [8.0, 1.5], "end": [8.0, 12.75] },
+        { "type": "line", "start": [10.6, 3.7], "end": [10.6, 14.95] },
+        { "type": "line", "start": [2.0, 12.75], "end": [8.0, 12.75] },
+        { "type": "line", "start": [8.0, 12.75], "end": [10.6, 14.95] },
+        { "type": "line", "start": [10.6, 14.95], "end": [4.6, 14.95] },
+        { "type": "line", "start": [4.6, 14.95], "end": [2.0, 12.75] },
+        { "type": "label", "at": [11.5, 1.5], "text": "$x$", "placement": "right" },
+        { "type": "label", "at": [12.6, 10.47], "text": "$y$", "placement": "above" },
+        { "type": "label", "at": [2.0, 17.5], "text": "$z$", "placement": "left" },
+        { "type": "label", "at": [2.0, 1.5], "text": "$O$", "placement": "below" },
+        { "type": "label", "at": [8.0, 1.5], "text": "$A(6, 0, 0)$", "placement": "below" },
+        { "type": "label", "at": [10.6, 3.7], "text": "$B$", "placement": "right" },
+        { "type": "label", "at": [4.4, 4.1], "text": "$C$", "placement": "left" },
+        { "type": "label", "at": [2.0, 12.75], "text": "$D$", "placement": "left" },
+        { "type": "label", "at": [7.7, 12.4], "text": "$E$", "placement": "left" },
+        { "type": "label", "at": [10.6, 14.95], "text": "$F$", "placement": "right" },
+        { "type": "label", "at": [4.6, 14.95], "text": "$G(0, 2, 9)$", "placement": "above" }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "$A$ has coordinates $(6, 0, 0)$ and $G$ has coordinates $(0, 2, 9)$."
+    },
+    {
+      "type": "text",
+      "text": "(a) Write down the coordinates of $F$.",
+      "marks": 1
+    },
+    {
+      "type": "text",
+      "text": "(b) Calculate the length of the space diagonal $OF$.",
+      "marks": 3
+    }
+  ]
+}

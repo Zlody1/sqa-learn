@@ -1,7 +1,7 @@
 # SQA Learn
 
 Practice for SQA exams: pick a subject, get tasks, have solutions checked and track results.
-This is the starting template: a welcome page and an echo endpoint.
+So far it shows sample tasks on a whiteboard; answers can't be entered yet.
 
 Unofficial project, not affiliated with or endorsed by Qualifications Scotland (formerly SQA).
 
@@ -36,6 +36,12 @@ cd backend && uv run ruff check && uv run ruff format --check && uv run mypy && 
 
 ```sh
 cd frontend && npm run lint && npm test && npm run build
+```
+
+Browser end-to-end tests (needs Chromium installed once via `npx playwright install chromium`):
+
+```sh
+cd frontend && npm run test:e2e
 ```
 
 ## Environments

@@ -1,0 +1,17 @@
+{
+  "id": "office-energy",
+  "title": "Reducing studio power use",
+  "subject": "Computing Science",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A design studio wants to lower the electricity used by its desktop computers."
+    },
+    {
+      "type": "text",
+      "text": "Describe two ways to reduce the energy consumption of these computers while they are in use.",
+      "marks": 2
+    }
+  ]
+}

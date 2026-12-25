@@ -1,0 +1,49 @@
+{
+  "id": "lantern-roof",
+  "title": "A conical lantern roof",
+  "subject": "Mathematics",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A decorative garden lantern has a roof made in the shape of a cone, as shown."
+    },
+    {
+      "type": "image",
+      "path": "lantern-roof.jpg",
+      "description": "A teal-blue spotted cone-shaped roof cap for a garden lantern, standing upright on its circular base.",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "type": "text",
+      "text": "The sheet of metal cut to make the roof is a sector of a circle, centre $O$."
+    },
+    {
+      "type": "diagram",
+      "description": "A sector POQ of a circle with centre O. Radii OP and OQ are each 18 centimetres long, and the angle POQ between them is 140 degrees.",
+      "width": 38,
+      "height": 22,
+      "shapes": [
+        { "type": "line", "start": [18, 2], "end": [1.69, 9.61] },
+        { "type": "line", "start": [18, 2], "end": [35.39, 6.66] },
+        { "type": "arc", "centre": [18, 2], "radius": 18, "start_angle": 15, "end_angle": 155 },
+        { "type": "arc", "centre": [18, 2], "radius": 4.5, "start_angle": 15, "end_angle": 155 },
+        { "type": "label", "at": [1.69, 9.61], "text": "$P$", "placement": "left" },
+        { "type": "label", "at": [35.39, 6.66], "text": "$Q$", "placement": "right" },
+        { "type": "label", "at": [18, 2], "text": "$O$", "placement": "below" },
+        { "type": "label", "at": [18.5, 8.0], "text": "$140^\\circ$", "placement": "centre" },
+        { "type": "label", "at": [26.7, 4.33], "text": "18 cm", "placement": "below" }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The radius of the circle is 18 centimetres and angle $POQ$ is $140^\\circ$."
+    },
+    {
+      "type": "text",
+      "text": "Calculate the area of the sector. Give your answer to 1 decimal place.",
+      "marks": 3
+    }
+  ]
+}

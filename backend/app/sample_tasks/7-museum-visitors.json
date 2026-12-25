@@ -1,0 +1,21 @@
+{
+  "id": "museum-visitors",
+  "title": "Forecasting museum attendance",
+  "subject": "Mathematics",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A science museum welcomed 125 000 visitors in 2025."
+    },
+    {
+      "type": "text",
+      "text": "Visitor numbers are expected to increase by 6% each year over the next two years."
+    },
+    {
+      "type": "text",
+      "text": "Calculate the expected number of visitors in 2027.",
+      "marks": 3
+    }
+  ]
+}

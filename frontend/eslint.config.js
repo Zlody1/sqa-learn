@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", "playwright-report", "test-results"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -14,5 +14,9 @@ export default defineConfig([
       reactHooks.configs.flat.recommended,
     ],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ["playwright.config.ts", "e2e/**/*.ts"],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 ]);

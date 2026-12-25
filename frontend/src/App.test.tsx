@@ -6,7 +6,18 @@ import { App } from "./App";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
 });
+
+const summary = { id: "a-task", title: "A task", subject: "Physics", level: "Higher" };
+
+function stubApi(replies: Record<string, Response>) {
+  const fetchMock = vi.fn((path: string) =>
+    Promise.resolve(replies[path]?.clone() ?? new Response(null, { status: 404 })),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
 
 function send(message: string) {
   fireEvent.change(screen.getByLabelText("Send a message to the API"), {
@@ -16,8 +27,7 @@ function send(message: string) {
 }
 
 test("shows the API reply", async () => {
-  const fetchMock = vi.fn().mockResolvedValue(Response.json({ message: "hello" }));
-  vi.stubGlobal("fetch", fetchMock);
+  const fetchMock = stubApi({ "/api/echo": Response.json({ message: "hello" }) });
   render(<App />);
 
   send("hello");
@@ -30,10 +40,55 @@ test("shows the API reply", async () => {
 });
 
 test("shows an error when the API fails", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 502 })));
+  stubApi({ "/api/echo": new Response(null, { status: 502 }) });
   render(<App />);
 
   send("hello");
 
   expect(await screen.findByText(/Could not reach the API/)).toBeTruthy();
+});
+
+test("links to each task grouped by subject", async () => {
+  const second = {
+    id: "other-task",
+    title: "Other task",
+    subject: "Mathematics",
+    level: "National 5",
+  };
+  stubApi({ "/api/tasks": Response.json([summary, second]) });
+  render(<App />);
+
+  const link = await screen.findByRole("link", { name: /A task/ });
+  expect(link.getAttribute("href")).toBe("/tasks/a-task");
+  expect(screen.getByRole("link", { name: /Other task/ }).getAttribute("href")).toBe(
+    "/tasks/other-task",
+  );
+  expect(screen.getByRole("heading", { name: "Physics" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Mathematics" })).toBeTruthy();
+});
+
+test("shows the task from the address", async () => {
+  window.history.replaceState(null, "", "/tasks/a-task");
+  const task = { ...summary, blocks: [{ type: "text", text: "Read this.", marks: null }] };
+  stubApi({ "/api/tasks/a-task": Response.json(task) });
+  render(<App />);
+
+  expect(await screen.findByRole("heading", { name: "A task" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "All tasks" }).getAttribute("href")).toBe("/");
+  expect(screen.getByText("Read this.")).toBeTruthy();
+});
+
+test("shows an error when the task list fails to load", async () => {
+  stubApi({});
+  render(<App />);
+
+  expect(await screen.findByText(/Tasks could not be loaded/)).toBeTruthy();
+});
+
+test("shows an error for an unknown task", async () => {
+  window.history.replaceState(null, "", "/tasks/missing");
+  stubApi({});
+  render(<App />);
+
+  expect((await screen.findByRole("alert")).textContent).toMatch(/could not be loaded/);
 });

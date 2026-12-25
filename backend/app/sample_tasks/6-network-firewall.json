@@ -1,0 +1,17 @@
+{
+  "id": "network-firewall",
+  "title": "Protecting customer orders",
+  "subject": "Computing Science",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A ticket-booking website protects its servers with a firewall."
+    },
+    {
+      "type": "text",
+      "text": "Describe how a firewall helps keep customer data secure.",
+      "marks": 1
+    }
+  ]
+}

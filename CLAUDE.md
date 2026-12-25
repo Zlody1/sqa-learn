@@ -7,7 +7,7 @@ Few users expected; running costs should stay close to zero.
 Setup, run and check commands are in `README.md`. This repo will be **public**: never commit
 secrets, personal data or past paper files.
 
-## Status (2026-12-24) - update this section as things change
+## Status (2026-12-25) - update this section as things change
 
 Done:
 - Template: React welcome page with a form that calls the FastAPI `POST /api/echo` endpoint.
@@ -24,6 +24,13 @@ Done:
 - Successful health checks (`/api/health`) are left out of the backend log (`backend/app/access_log.py`).
 - Stage logs as files in `/var/log/sqa-stage`: containers → journal (`compose.stage.yaml`) → rsyslog →
   daily files kept 30 days (`deploy/logs`). Tested locally with a private rsyslog and logrotate.
+- Whiteboard for tasks (issue #2): `/tasks/<id>` shows typed blocks from `GET /api/tasks/{id}`, and
+  `/` groups all tasks by subject with direct links. Format and validation are in
+  `backend/app/tasks.py` (supports `arc` shapes and `arrow` lines), 11 original samples in
+  `backend/app/sample_tasks`, display in `frontend/src/board`, Playwright E2E tests in
+  `frontend/e2e/` and CI. Still open in #2: the chalkboard and the switch between them (replace the
+  colour variables in `board.css`).
+- `frontend/design/` holds static design drafts with past paper wording: don't commit it.
 
 Never run yet:
 - Deleting old images from the registry (starts above 30 versions per image).
@@ -60,8 +67,8 @@ Next steps:
   access and verify Supabase's login tokens; the frontend would use Supabase only for login. Local
   development would use Postgres in Docker. Free plan when checked: 2 projects, 500 MB database,
   pauses after a week without activity, no backups (so schedule our own export).
-- **Task format** shared with the parser tools: typed Python models with subject, level, year,
-  question, marks, accepted answers and marking notes.
+- **Task format** shared with the parser tools: extend the models in `backend/app/tasks.py` with year,
+  question number, accepted answers and marking notes.
 - **SymPy** for checking whether maths answers are equivalent.
 
 ## Constraints

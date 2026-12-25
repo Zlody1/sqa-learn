@@ -1,0 +1,32 @@
+{
+  "id": "basketball-volume",
+  "title": "Volume of a basketball",
+  "subject": "Mathematics",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A sports shop sells basketballs in the shape of a sphere with diameter 24 centimetres."
+    },
+    {
+      "type": "image",
+      "path": "basketball.jpg",
+      "description": "An orange basketball modelled as a sphere with a diameter of 24 centimetres.",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "type": "text",
+      "text": "You may use the formula for the volume of a sphere:"
+    },
+    {
+      "type": "formula",
+      "latex": "V = \\frac{4}{3}\\pi r^3"
+    },
+    {
+      "type": "text",
+      "text": "Calculate the volume of the basketball. Give your answer correct to 3 significant figures.",
+      "marks": 2
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import type { Task, TaskSummary } from "./tasks";
+
 export interface EchoResponse {
   message: string;
 }
@@ -10,4 +12,18 @@ export async function echo(message: string): Promise<EchoResponse> {
   });
   if (!response.ok) throw new Error(`Echo failed with status ${response.status}`);
   return (await response.json()) as EchoResponse;
+}
+
+async function get(path: string): Promise<unknown> {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path} failed with status ${response.status}`);
+  return response.json();
+}
+
+export async function getTasks(): Promise<TaskSummary[]> {
+  return (await get("/api/tasks")) as TaskSummary[];
+}
+
+export async function getTask(id: string): Promise<Task> {
+  return (await get(`/api/tasks/${encodeURIComponent(id)}`)) as Task;
 }

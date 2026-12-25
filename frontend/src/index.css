@@ -43,3 +43,89 @@ button {
   min-height: 1.5em;
   overflow-wrap: anywhere;
 }
+
+.start-page {
+  max-width: 48rem;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+.start-header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.start-header p {
+  margin: 0.4rem 0 0;
+  opacity: 0.8;
+}
+
+.task-groups {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.task-group h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.task-list {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.task-card:hover {
+  border-color: color-mix(in srgb, CanvasText 45%, transparent);
+  background: color-mix(in srgb, CanvasText 5%, transparent);
+}
+
+.task-card:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.task-title {
+  font-weight: 600;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.task-path {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.api-check {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+}
+
+.api-check form {
+  margin-top: 0;
+}

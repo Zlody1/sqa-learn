@@ -1,0 +1,84 @@
+{
+  "id": "pond-bridge",
+  "title": "A bridge across a pond",
+  "subject": "Mathematics",
+  "level": "Higher",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "A park has a circular pond with centre $O$ and radius 13 metres. A straight bridge joins two points on its edge, $A$ and $B$. The bridge is 24 metres long and $M$ is its midpoint."
+    },
+    {
+      "type": "diagram",
+      "description": "Circle with centre O and radius 13 metres. A horizontal chord AB, 24 metres long, crosses the circle above the centre, with midpoint M. Lines join O to A and O to B. A dashed line joins O to M.",
+      "width": 30,
+      "height": 30,
+      "shapes": [
+        { "type": "circle", "centre": [15, 15], "radius": 13 },
+        { "type": "line", "start": [3, 20], "end": [27, 20] },
+        { "type": "line", "start": [15, 15], "end": [3, 20] },
+        { "type": "line", "start": [15, 15], "end": [27, 20] },
+        { "type": "line", "start": [15, 15], "end": [15, 20], "dashed": true },
+        { "type": "point", "at": [15, 15] },
+        { "type": "point", "at": [15, 20] },
+        { "type": "point", "at": [3, 20] },
+        { "type": "point", "at": [27, 20] },
+        { "type": "label", "at": [15, 15], "text": "$O$", "placement": "below" },
+        { "type": "label", "at": [15, 20], "text": "$M$", "placement": "above" },
+        { "type": "label", "at": [3, 20], "text": "$A$", "placement": "left" },
+        { "type": "label", "at": [27, 20], "text": "$B$", "placement": "right" },
+        { "type": "label", "at": [21, 17.5], "text": "13 m", "placement": "below" }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "(a) Explain why angle $OMA$ is a right angle, then calculate the distance $OM$.",
+      "marks": 3
+    },
+    {
+      "type": "text",
+      "text": "(b) Show that angle $AOB$ is $134.8^\\circ$, correct to 1 decimal place.",
+      "marks": 2
+    },
+    {
+      "type": "text",
+      "text": "The smaller region between the bridge and the edge of the pond will be planted with water lilies. For a circle of radius $r$ and an angle of $\\theta^\\circ$ at the centre, the area of this region is"
+    },
+    {
+      "type": "formula",
+      "latex": "\\text{area} = \\frac{\\theta}{360}\\pi r^2 - \\frac{1}{2}r^2\\sin\\theta^\\circ"
+    },
+    {
+      "type": "text",
+      "text": "(c) Calculate the area that will be planted. Give your answer to the nearest square metre.",
+      "marks": 2
+    },
+    {
+      "type": "text",
+      "text": "(d) The designer writes a program that stores this area in the variable $\\texttt{lilyArea}$. Using a programming language of your choice, write code that displays the area rounded to 1 decimal place.",
+      "marks": 2
+    },
+    {
+      "type": "text",
+      "text": "A second pond has radius $R$ metres and a bridge that is $d$ metres from its centre. Its planted area can be written without using an angle:"
+    },
+    {
+      "type": "formula",
+      "latex": "\\text{area} = \\pi R^2 - \\left( R^2\\cos^{-1}\\!\\left(-\\frac{d}{R}\\right) + d\\sqrt{R^2 - d^2} \\right) = R^2\\cos^{-1}\\!\\left(\\frac{d}{R}\\right) - d\\sqrt{R^2 - d^2}, \\qquad 0 \\le d \\le R"
+    },
+    {
+      "type": "text",
+      "text": "Here $\\cos^{-1}$ gives an angle in radians."
+    },
+    {
+      "type": "text",
+      "text": "(e) Find the planted area when $d = 0$, and explain what your answer means for the position of the bridge.",
+      "marks": 2
+    },
+    {
+      "type": "text",
+      "text": "(f) Water lilies cost £6.50 per square metre and delivery costs £40. The budget for the first pond is £1000. Decide whether the budget is large enough. Justify your answer.",
+      "marks": 2
+    }
+  ]
+}

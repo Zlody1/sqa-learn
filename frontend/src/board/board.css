@@ -1,0 +1,205 @@
+.board-page {
+  /* Everything drawn on the board uses these, so another theme only has to replace them. */
+  --wall: #d5dade;
+  --frame: #aab3ba;
+  --board: #fdfefe;
+  --ink: #1c2530;
+  --accent: #1552b5;
+  --marks: #b3231b;
+  --fill: #1552b514;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 1.5rem;
+  background: var(--wall);
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+
+.board-page main {
+  box-sizing: border-box;
+  max-width: 54rem;
+  min-height: calc(100vh - 3rem);
+  padding: 1.75rem 3rem 4rem;
+  background: var(--board);
+  border: 10px solid var(--frame);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.board-page a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.board-page :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.board-page h1 {
+  margin: 1.5rem 0 0;
+  color: var(--accent);
+  font-size: 2rem;
+}
+
+.board-page .course {
+  margin: 0.25rem 0 2rem;
+}
+
+.board-page .text-block {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 1.25rem 0;
+}
+
+.board-page .text-block p {
+  /* KaTeX hides a copy for screen readers with absolute positioning; keep it in here. */
+  position: relative;
+  min-width: 0;
+  max-width: 38rem;
+  margin: 0;
+  /* Only a formula too wide for the line makes this scroll. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.15rem;
+  white-space: pre-line;
+}
+
+.board-page .text-block .marks {
+  flex: none;
+  color: var(--marks);
+  font-weight: 600;
+}
+
+.board-page .formula {
+  position: relative;
+  max-width: 100%;
+  margin: 1.25rem 0;
+  padding: 0.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.board-page .katex-display {
+  /* Centred when it fits; starts at the left edge and scrolls when it doesn't. */
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+
+.board-page .broken-formula {
+  padding: 0.1rem 0.35rem;
+  border: 1px dashed var(--marks);
+  white-space: pre-wrap;
+}
+
+.board-page .diagram {
+  margin: 1.5rem 0;
+  /* Room for labels placed outside the shapes at the edges. */
+  padding: 2rem 2.5rem;
+  overflow: hidden;
+}
+
+.board-page .diagram-canvas {
+  position: relative;
+  margin: 0 auto;
+}
+
+.board-page .diagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.board-page .diagram svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+.board-page .diagram :is(polygon, circle) {
+  fill: var(--fill);
+}
+
+.board-page .diagram .dashed {
+  stroke-dasharray: 7 7;
+}
+
+.board-page .diagram .arrow-marker path {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.board-page .diagram .point {
+  stroke: var(--accent);
+  stroke-width: 9px;
+}
+
+.board-page .label {
+  position: absolute;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.board-page .label-above {
+  transform: translate(-50%, calc(-100% - 0.4rem));
+}
+
+.board-page .label-below {
+  transform: translate(-50%, 0.4rem);
+}
+
+.board-page .label-left {
+  transform: translate(calc(-100% - 0.5rem), -50%);
+}
+
+.board-page .label-right {
+  transform: translate(0.5rem, -50%);
+}
+
+.board-page img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+}
+
+.board-page .broken-image {
+  margin: 1.5rem 0;
+  padding: 0.25rem 1rem;
+  border: 2px dashed var(--frame);
+}
+
+@media (max-width: 40rem) {
+  .board-page {
+    padding: 0;
+  }
+
+  .board-page main {
+    min-height: 100vh;
+    padding: 0.75rem 1rem 3rem;
+    border-width: 5px;
+    border-radius: 0;
+  }
+
+  .board-page h1 {
+    margin-top: 1rem;
+    font-size: 1.6rem;
+  }
+
+  .board-page .text-block {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

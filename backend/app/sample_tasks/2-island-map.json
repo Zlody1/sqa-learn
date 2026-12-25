@@ -1,0 +1,33 @@
+{
+  "id": "island-map",
+  "title": "Reading an island map",
+  "subject": "Geography",
+  "level": "National 5",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "The map shows an imaginary island. Contour lines are drawn every 40 metres."
+    },
+    {
+      "type": "image",
+      "path": "island-map.png",
+      "description": "Contour map of an island. The summit, 240 metres high, is in the west. Contour lines are close together west of the summit and far apart east of it. The harbour is on the east coast, directly east of the summit. A scale bar shows 1 kilometre; the harbour is one and a half scale bars from the summit.",
+      "width": 800,
+      "height": 640
+    },
+    {
+      "type": "text",
+      "text": "(a) Which side of the hill is steeper, west or east? Use evidence from the map.",
+      "marks": 2
+    },
+    {
+      "type": "text",
+      "text": "(b) The harbour is at sea level. Use the scale bar to measure the distance from the harbour to the summit, then calculate the average gradient.",
+      "marks": 3
+    },
+    {
+      "type": "formula",
+      "latex": "\\text{gradient} = \\frac{\\text{vertical height}}{\\text{horizontal distance}}"
+    }
+  ]
+}
