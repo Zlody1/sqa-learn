@@ -53,7 +53,7 @@ Done:
   `/` groups all tasks by subject with direct links. Format and validation are in
   `backend/app/tasks.py` (supports `arc` shapes and `arrow` lines), 11 original samples in
   `backend/app/sample_tasks`, display in `frontend/src/board`, Playwright E2E tests in
-  `frontend/e2e/` and CI. Still open in #2: the chalkboard and the switch between them (replace the
+  `frontend/e2e/` and CI. The chalkboard and the switch are issue #30 (replace the
   colour variables in `board.css`).
 - `frontend/design/` holds static design drafts with past paper wording: don't commit it.
 
