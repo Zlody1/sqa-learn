@@ -15,6 +15,9 @@ secrets, personal data or past paper files.
   Markdown files. Anything that changes code, configuration, CI or deployment needs one.
 - Make a new branch for each ticket or documentation change, and open a pull request into `develop`.
   Never push directly to `develop`: every push there deploys stage.
+- `docs/architecture.md` describes the system; update it when the structure changes. Record decisions
+  that would be hard to recall later in `docs/decisions.md`, with the reason and what was turned down.
+  Ask for the reason if the user didn't give one.
 - Mention the issue in the pull request, with `Closes #<number>` when it finishes the ticket.
 
 ## Status (2026-12-26) - update this section as things change

@@ -1,0 +1,134 @@
+# Architecture
+
+What the system looks like today and how the parts fit together. The reasons behind it are in
+[decisions.md](decisions.md); what comes next is in the
+[roadmap](https://github.com/Zlody1/sqa-learn/issues/20).
+
+## Overview
+
+```mermaid
+flowchart LR
+    learner([Learner's browser])
+    subgraph vm[Google Cloud VM, shared with other sites]
+        nginx[Host Nginx<br/>HTTPS]
+        subgraph compose[Docker Compose project: sqa-stage]
+            frontend[frontend container<br/>Nginx and built React app]
+            backend[backend container<br/>FastAPI]
+            samples[(Sample task files<br/>inside the image)]
+        end
+    end
+    learner -->|HTTPS| nginx
+    nginx -->|127.0.0.1:8081| frontend
+    frontend -->|/api, port 8000| backend
+    backend -->|read once at startup| samples
+```
+
+There is no database, login or LLM yet. The backend keeps nothing between requests, so the
+containers can be replaced at any time without losing data.
+
+| Part | Technology | Job |
+|---|---|---|
+| `frontend/` | React, TypeScript, Vite, KaTeX | Shows the task list and draws tasks on the board |
+| `backend/` | Python, FastAPI, Pydantic | Validates tasks and serves them through the API |
+| `compose.yaml` | Docker Compose | Runs both containers, locally and on stage |
+| `compose.stage.yaml` | Docker Compose | Adds the stage logging settings |
+| `deploy/` | Shell, Nginx, rsyslog, logrotate | Deployment script and files installed on the VM |
+| `.github/workflows/` | GitHub Actions | Checks and stage deployment |
+
+## How a task reaches the screen
+
+```mermaid
+sequenceDiagram
+    participant F as Task files (JSON)
+    participant B as Backend
+    participant R as React app
+    Note over F,B: At startup
+    F->>B: Read every file
+    B->>B: Validate (an invalid file stops the start)
+    Note over B,R: When a learner opens /tasks/pond-bridge
+    R->>B: GET /api/tasks/pond-bridge
+    B-->>R: Task as an ordered list of blocks
+    R->>R: Draw each block in order
+```
+
+A task is a list of typed blocks. The backend defines them in `backend/app/tasks.py`, and
+`frontend/src/tasks.ts` repeats the same types by hand, so **change both together**.
+
+| Block | Stored as | Drawn as | If it is broken |
+|---|---|---|---|
+| Text | Plain text with LaTeX between `$` signs, optional marks | HTML and KaTeX | Shows the LaTeX source |
+| Formula | LaTeX | KaTeX; scrolls inside its own block | Shows the LaTeX source |
+| Diagram | Shapes with coordinates, and a description | SVG, with labels as HTML on top | Rejected by the backend |
+| Image | Path, description and size | `<img>` from `frontend/public/task-images` | Shows the description |
+
+Diagram coordinates start at the bottom left with y pointing up, as in maths. SVG points down, so
+`Diagram.tsx` flips them.
+
+To add a block type: add the model in `tasks.py`, the type in `tasks.ts`, a case in
+`BlockView` in `Board.tsx`, a sample task that uses it, and tests on both sides.
+
+## API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/tasks` | Title, subject and level of every task, without blocks |
+| `GET /api/tasks/{id}` | One full task, or 404 |
+| `GET /api/health` | `{"status": "ok"}`, used by the container health check |
+| `POST /api/echo` | The same message; used to check that the frontend reaches the backend |
+
+Interactive documentation is at `/api/docs`.
+
+## Environments
+
+| | Local development | Stage | Production |
+|---|---|---|---|
+| Address | `localhost:5173` | `sqa-stage.figmat.com` | `sqa.figmat.com`, not set up yet |
+| Runs as | Vite and Uvicorn, restarted on changes | Two containers | |
+| `/api` is passed on by | Vite | The frontend container's Nginx | |
+| Deployed from | | `develop`, on every push | `master` |
+
+The app always calls `/api` on its own address, so its code is the same everywhere.
+
+## Checks and deployment
+
+```mermaid
+flowchart LR
+    push[Push to develop] --> ci
+    subgraph ci[Checks, side by side]
+        be[Backend]
+        fe[Frontend]
+        e2e[Browser tests]
+        containers[Containers]
+    end
+    ci --> build[Build images and<br/>push to ghcr.io]
+    build --> login[Short-lived login<br/>to Google Cloud]
+    login --> copy[Copy Compose files<br/>and deploy.sh to the VM]
+    copy --> run[deploy.sh: pull, start,<br/>wait until healthy, test echo]
+    run --> clean[Delete old images]
+```
+
+- The same checks run on pull requests, without deploying.
+- Images are tagged with the commit, so what runs on stage can always be traced to the code.
+- Containers are replaced in place, so there can be a short interruption.
+- There is no automatic rollback. To go back, revert the commit on `develop`.
+
+## Logs on stage
+
+```mermaid
+flowchart LR
+    containers[Containers] --> journal[System journal]
+    journal --> rsyslog --> files["/var/log/sqa-stage/*.log"]
+    files --> logrotate[logrotate: a file per day,<br/>kept for 30 days]
+```
+
+The files need a one-time setup on the VM. How to read them is in the
+[README](../README.md#staging-logs).
+
+## Limits to keep in mind
+
+- **Memory:** the VM has 1 GB for all its sites. The backend may use 256 MB and the frontend 64 MB.
+- **Public repo:** no secrets, personal data or past paper content, including in issues.
+- **Young users:** most learners are under 18, so collect as little as possible
+  ([#22](https://github.com/Zlody1/sqa-learn/issues/22)).
+- **Cost:** stay close to zero. LLM calls made for each attempt would grow with use; anything
+  generated once per task doesn't.
