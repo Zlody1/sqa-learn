@@ -7,7 +7,17 @@ Few users expected; running costs should stay close to zero.
 Setup, run and check commands are in `README.md`. This repo will be **public**: never commit
 secrets, personal data or past paper files.
 
-## Status (2026-12-25) - update this section as things change
+## Workflow
+
+- Work starts from a GitHub issue. The roadmap (issue #20) holds the order, `P1`-`P4` labels the
+  priority, and "blocked by" links the dependencies.
+- **No ticket needed** for changes that only touch documentation: `README.md`, `CLAUDE.md` and other
+  Markdown files. Anything that changes code, configuration, CI or deployment needs one.
+- Make a new branch for each ticket or documentation change, and open a pull request into `develop`.
+  Never push directly to `develop`: every push there deploys stage.
+- Mention the issue in the pull request, with `Closes #<number>` when it finishes the ticket.
+
+## Status (2026-12-26) - update this section as things change
 
 Done:
 - Template: React welcome page with a form that calls the FastAPI `POST /api/echo` endpoint.
@@ -40,20 +50,19 @@ Not checked on the VM yet:
 - The one-time log setup, `deploy/logs/setup.sh` (last step of the staging setup in the README).
 - That Docker and Nginx start at boot (`systemctl is-enabled docker nginx`).
 
-Next steps:
-1. Turn on Docker Desktop's WSL integration (uv, and Node 26 through nvm, are installed).
-2. Create `master` when prod is needed; `develop` is the only branch so far.
-3. Database and login.
+Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Desktop's WSL integration
+(uv, and Node 26 through nvm, are installed).
 
 ## Decisions by the user
 
+- Priorities: working features, experience and a portfolio come first; income and grants are a bonus.
 - Stage logs are plain files, readable without sudo, with our own retention.
 - Python backend with type hints (Go was considered), React frontend.
 - Environments: local, stage (deployed from `develop`), prod (deployed from `master`).
   Only stage for now, on an existing shared GCP VM that already runs Nginx.
 - Domain: `sqa.figmat.com`.
 - No database in the template yet.
-- Users will have accounts, using OAuth with several common providers.
+- Users will have accounts, using OAuth 2 with several common providers and no passwords.
 - Terraform will be added later.
 - Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
 
@@ -63,7 +72,8 @@ Next steps:
 
 ## Proposed, not confirmed by the user
 
-- **Supabase** for Postgres and login, replacing the earlier SQLite idea. FastAPI would own all data
+- **Database:** Supabase or SQLite, decided when issue #9 starts; both stay open until then.
+- **Supabase** option, for Postgres and login. FastAPI would own all data
   access and verify Supabase's login tokens; the frontend would use Supabase only for login. Local
   development would use Postgres in Docker. Free plan when checked: 2 projects, 500 MB database,
   pauses after a week without activity, no backups (so schedule our own export).
@@ -75,7 +85,8 @@ Next steps:
 
 - SQA became Qualifications Scotland in February 2026. Past papers may be reproduced to support its
   qualifications only non-commercially, and third-party material inside them may need separate
-  permission. Check https://www.sqa.org.uk/sqa/116107.html before publishing tasks.
+  permission. Being non-commercial isn't enough by itself: ask for permission (issue #21) before
+  publishing any past paper content. Rules: https://www.sqa.org.uk/sqa/116107.html
 - Many users will be under 18: collect as little personal data as possible and check UK rules on
   children's data before launch.
 
