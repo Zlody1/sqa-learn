@@ -31,9 +31,12 @@ Not decided yet: [open questions](#open-questions).
 
 **Choice:** Python with strict type checking, and React for the frontend.
 
-**Turned down:** Go, which was considered first. The reason wasn't written down at the time.
+**Why:** intuition, and the developer is comfortable with Python. It wasn't based on a technical
+comparison.
 
-**What it gives us:** Pydantic models describe the task format, check it and produce the API
+**Turned down:** Go, which was considered first.
+
+**What it also gives us:** Pydantic models describe the task format, check it and produce the API
 documentation from one definition. SymPy, proposed for checking maths answers, is also Python.
 
 ## 2. One address for the app and the API
