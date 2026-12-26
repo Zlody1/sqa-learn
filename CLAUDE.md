@@ -9,8 +9,8 @@ secrets, personal data or past paper files.
 
 ## Workflow
 
-- Work starts from a GitHub issue. The roadmap (issue #20) holds the order, `P1`-`P4` labels the
-  priority, and "blocked by" links the dependencies.
+- Work starts from a GitHub issue. `P1`-`P4` labels say how soon, "blocked by" links show the
+  dependencies, and the roadmap (issue #20) shows the stages and what each is for.
 - **No ticket needed** for changes that only touch documentation: `README.md`, `CLAUDE.md` and other
   Markdown files. Anything that changes code, configuration, CI or deployment needs one.
 - Make a new branch for each ticket or documentation change, and open a pull request into `develop`.
@@ -19,6 +19,18 @@ secrets, personal data or past paper files.
   that would be hard to recall later in `docs/decisions.md`, with the reason and what was turned down.
   Ask for the reason if the user didn't give one.
 - Mention the issue in the pull request, with `Closes #<number>` when it finishes the ticket.
+
+### Priorities
+
+- At most 3 open tickets in P1 and 5 in P2. The epic and roadmap issues don't count.
+- **When a ticket closes, pull one up:** fill its place from the level below, and so on down to P4.
+  Claude suggests which, and the user decides. Ask in this order: does it unblock others, help
+  learners now, teach something or suit a portfolio, or have a real deadline?
+- New tickets start in P4. To enter P1 or P2 directly, another ticket has to move down. Urgent
+  problems (a broken site, security) skip this.
+- Every fifth ticket is one the user picks because they want to, from any level.
+- At the end of each roadmap stage, go through P4: move up, keep or close. Close a ticket that was
+  already kept twice.
 
 ## Status (2026-12-26) - update this section as things change
 

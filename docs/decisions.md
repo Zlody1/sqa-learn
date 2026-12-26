@@ -24,6 +24,7 @@ don't need an entry.
 | [13](#13-no-separate-vector-database) | No separate vector database | 2026-12-26 |
 | [14](#14-features-and-portfolio-before-income) | Features and portfolio before income | 2026-12-26 |
 | [15](#15-tickets-first-except-for-documentation) | Tickets first, except for documentation | 2026-12-26 |
+| [16](#16-closing-a-ticket-pulls-the-next-one-up) | Closing a ticket pulls the next one up | 2026-12-26 |
 
 Not decided yet: [open questions](#open-questions).
 
@@ -204,6 +205,18 @@ Everything goes through a branch and a pull request.
 
 **Why:** text changes rarely need planning, so a ticket adds little. Pull requests stay, because every
 push to `develop` deploys stage.
+
+## 16. Closing a ticket pulls the next one up
+
+**Choice:** the top priority levels have a limit, and a closed ticket's place is filled from the level
+below. The rules are in [CLAUDE.md](../CLAUDE.md#priorities).
+
+**Why:** with new tickets arriving all the time, the lowest level would never move.
+
+**Turned down:** reordering whenever a ticket is added. New ideas always feel important, so they would
+keep jumping the queue.
+
+**Think again when:** the limits are often ignored, or keeping the order takes longer than a minute.
 
 ## Open questions
 
