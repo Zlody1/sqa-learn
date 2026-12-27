@@ -14,7 +14,7 @@ secrets, personal data or past paper files.
 - **No ticket needed** for changes that only touch documentation: `README.md`, `CLAUDE.md` and other
   Markdown files. Anything that changes code, configuration, CI or deployment needs one.
 - Make a new branch for each ticket or documentation change, and open a pull request into `develop`.
-  Never push directly to `develop`: every push there deploys stage.
+  `develop` is protected: it needs a pull request with passing CI, and every merge deploys stage.
 - `docs/architecture.md` describes the system; update it when the structure changes. Record decisions
   that would be hard to recall later in `docs/decisions.md`, with the reason and what was turned down.
   Ask for the reason if the user didn't give one.
@@ -53,9 +53,10 @@ Done:
   `/` groups all tasks by subject with direct links. Format and validation are in
   `backend/app/tasks.py` (supports `arc` shapes and `arrow` lines), 11 original samples in
   `backend/app/sample_tasks`, display in `frontend/src/board`, Playwright E2E tests in
-  `frontend/e2e/` and CI. The chalkboard and the switch are issue #30 (replace the
+  `frontend/e2e/` and CI. The chalkboard and the switch between them are in #30 (replace the
   colour variables in `board.css`).
-- `frontend/design/` holds static design drafts with past paper wording: don't commit it.
+- `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't
+  commit it.
 
 Never run yet:
 - Deleting old images from the registry (starts above 30 versions per image).
