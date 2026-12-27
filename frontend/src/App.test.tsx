@@ -69,7 +69,7 @@ test("links to each task grouped by subject", async () => {
 
 test("shows the task from the address", async () => {
   window.history.replaceState(null, "", "/tasks/a-task");
-  const task = { ...summary, blocks: [{ type: "text", text: "Read this.", marks: null }] };
+  const task = { ...summary, blocks: [{ type: "text", text: "Read this.", marks: null, part: null }] };
   stubApi({ "/api/tasks/a-task": Response.json(task) });
   render(<App />);
 

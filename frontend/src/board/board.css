@@ -175,7 +175,7 @@
   margin: 1.5rem auto;
 }
 
-.board-page .broken-image {
+.board-page .missing-block {
   margin: 1.5rem 0;
   padding: 0.25rem 1rem;
   border: 2px dashed var(--frame);

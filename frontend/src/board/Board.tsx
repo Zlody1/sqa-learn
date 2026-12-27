@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { Block, ImageBlock, Task } from "../tasks";
 import "./board.css";
-import { Diagram } from "./Diagram";
+import { Diagram, KNOWN_SHAPES } from "./Diagram";
 import { InlineText, Latex } from "./Latex";
 
 export function Board({ task }: { task: Task }) {
@@ -13,13 +13,13 @@ export function Board({ task }: { task: Task }) {
         {task.subject}, {task.level}
       </p>
       {task.blocks.map((block, index) => (
-        <BlockView key={index} block={block} />
+        <BlockView key={index} taskId={task.id} block={block} />
       ))}
     </article>
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ taskId, block }: { taskId: string; block: Block }) {
   switch (block.type) {
     case "text":
       return (
@@ -42,18 +42,37 @@ function BlockView({ block }: { block: Block }) {
         </div>
       );
     case "diagram":
-      return <Diagram block={block} />;
+      return block.shapes.every((shape) => KNOWN_SHAPES.has(shape.type)) ? (
+        <Diagram block={block} />
+      ) : (
+        // A drawing with something missing would mislead.
+        <UnknownBlock block={block} />
+      );
     case "image":
-      return <Picture block={block} />;
+      return <Picture taskId={taskId} block={block} />;
+    default:
+      // Never reached by the types above, so forgetting one is a type error.
+      return <UnknownBlock block={block satisfies never} />;
   }
 }
 
-function Picture({ block }: { block: ImageBlock }) {
+/** Shown when this page is older than the task, or was left open during an update. */
+function UnknownBlock({ block }: { block: object }) {
+  const description = "description" in block ? block.description : null;
+  return (
+    <div className="missing-block">
+      <p>This part of the task can't be shown. Reload the page to get the latest version.</p>
+      {typeof description === "string" && <p>It shows: {description}</p>}
+    </div>
+  );
+}
+
+function Picture({ taskId, block }: { taskId: string; block: ImageBlock }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
     return (
-      <div className="broken-image">
+      <div className="missing-block broken-image">
         <p>This image could not be loaded. It shows:</p>
         <p>{block.description}</p>
       </div>
@@ -61,7 +80,7 @@ function Picture({ block }: { block: ImageBlock }) {
   }
   return (
     <img
-      src={`/task-images/${block.path}`}
+      src={`/api/tasks/${taskId}/media/${block.path}`}
       alt={block.description}
       width={block.width}
       height={block.height}

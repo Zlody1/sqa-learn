@@ -25,6 +25,8 @@ don't need an entry.
 | [14](#14-features-and-portfolio-before-income) | Features and portfolio before income | 2026-12-26 |
 | [15](#15-tickets-first-except-for-documentation) | Tickets first, except for documentation | 2026-12-26 |
 | [16](#16-closing-a-ticket-pulls-the-next-one-up) | Closing a ticket pulls the next one up | 2026-12-26 |
+| [17](#17-a-task-is-one-zip-file-and-its-answers-arent-secret) | A task is one zip file, and its answers aren't secret | 2026-12-26 |
+| [18](#18-the-task-format-stores-each-fact-once) | The task format stores each fact once | 2026-12-27 |
 
 Not decided yet: [open questions](#open-questions).
 
@@ -233,6 +235,21 @@ split across both and nothing checked that they matched.
 
 **Remember:** the zip is internal. Learners and teachers never see it; the API serves the question and
 its media.
+
+## 18. The task format stores each fact once
+
+**Choice:** total marks, answer types and the list of media are worked out from the blocks and answers.
+They aren't fields in `task.json`. ([#8](https://github.com/Zlody1/sqa-learn/issues/8),
+[specification](task-format.md))
+
+**Why:** a stored copy can disagree with the content, and every tool would have to keep it right.
+
+**Also chosen:** new block and answer types don't raise the format's version number, because existing
+tasks stay valid. Only changes that break existing tasks do, and the backend then upgrades older files
+as it reads them.
+
+**Remember:** the backend rejects anything it doesn't know, but the page shows a fallback, because a
+learner can have an old page open during a deployment.
 
 ## Open questions
 

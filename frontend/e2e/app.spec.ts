@@ -76,7 +76,7 @@ test("every task page renders cleanly without overflow or broken assets", async 
     await page.goto(`/tasks/${task.id}`);
     await expect(page.getByRole("heading", { name: task.title })).toBeVisible();
     await expect(page.locator(".broken-formula")).toHaveCount(0);
-    await expect(page.locator(".broken-image")).toHaveCount(0);
+    await expect(page.locator(".missing-block")).toHaveCount(0);
 
     const images = page.locator("img");
     const imageCount = await images.count();
@@ -89,9 +89,15 @@ test("every task page renders cleanly without overflow or broken assets", async 
             img.addEventListener("error", () => resolve(), { once: true });
           });
         }
-        return { complete: img.complete, naturalWidth: img.naturalWidth, src: img.src };
+        return {
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+          src: img.src,
+          alt: img.alt,
+        };
       });
       expect(loaded.complete && loaded.naturalWidth > 0, `image failed: ${loaded.src}`).toBe(true);
+      expect(loaded.alt.trim(), `image without a description in ${task.id}`).not.toBe("");
     }
 
     const diagrams = await page.evaluate(() =>
@@ -113,6 +119,7 @@ test("every task page renders cleanly without overflow or broken assets", async 
         return {
           width: rect?.width ?? 0,
           height: rect?.height ?? 0,
+          description: diagram.getAttribute("aria-label")?.trim() ?? "",
           brokenMarkers,
           clippedLabels,
         };
@@ -122,6 +129,7 @@ test("every task page renders cleanly without overflow or broken assets", async 
     for (const diagram of diagrams) {
       expect(diagram.width, `diagram width in ${task.id}`).toBeGreaterThan(0);
       expect(diagram.height, `diagram height in ${task.id}`).toBeGreaterThan(0);
+      expect(diagram.description, `diagram without a description in ${task.id}`).not.toBe("");
       expect(diagram.brokenMarkers, `broken arrow marker in ${task.id}`).toBe(0);
       expect(diagram.clippedLabels, `clipped labels in ${task.id}`).toEqual([]);
     }

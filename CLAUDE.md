@@ -50,11 +50,14 @@ Done:
 - Stage logs as files in `/var/log/sqa-stage`: containers → journal (`compose.stage.yaml`) → rsyslog →
   daily files kept 30 days (`deploy/logs`). Tested locally with a private rsyslog and logrotate.
 - Whiteboard for tasks (issue #2): `/tasks/<id>` shows typed blocks from `GET /api/tasks/{id}`, and
-  `/` groups all tasks by subject with direct links. Format and validation are in
-  `backend/app/tasks.py` (supports `arc` shapes and `arrow` lines), 11 original samples in
-  `backend/app/sample_tasks`, display in `frontend/src/board`, Playwright E2E tests in
-  `frontend/e2e/` and CI. The chalkboard and the switch between them are in #30 (replace the
+  `/` groups all tasks by subject with direct links. Display is in
+  `frontend/src/board`, Playwright E2E tests in `frontend/e2e/` and CI. The chalkboard and the switch between them are in #30 (replace the
   colour variables in `board.css`).
+- Task files (issue #8): a zip with `task.json` and its media, specified in `docs/task-format.md`. Models
+  are in `backend/app/tasks.py`, zip reading and writing in `task_file.py`, and the command line tool
+  (`assemble`, `check`, `schema`) in `task_tool.py`. 11 original samples are in
+  `backend/app/sample_tasks`; to change one, unpack it, edit it and assemble it again. The API doesn't
+  send answers or explanations yet (#5, #6).
 - `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't
   commit it.
 
@@ -80,8 +83,8 @@ Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Deskt
 - No database in the template yet.
 - Users will have accounts, using OAuth 2 with several common providers and no passwords.
 - Terraform will be added later.
-- A task is one internal zip file, `task.json` plus its media, read only by the backend (issue #8, not
-  built yet). Task files won't be kept in this repo; the samples are here only during development.
+- A task is one internal zip file, `task.json` plus its media, read only by the backend (issue #8).
+  Task files won't be kept in this repo; the samples are here only during development.
 - Accepted answers aren't secret: we don't certify anyone.
 - Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
 
@@ -96,8 +99,6 @@ Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Deskt
   access and verify Supabase's login tokens; the frontend would use Supabase only for login. Local
   development would use Postgres in Docker. Free plan when checked: 2 projects, 500 MB database,
   pauses after a week without activity, no backups (so schedule our own export).
-- **Task format** shared with the parser tools: extend the models in `backend/app/tasks.py` with year,
-  question number, accepted answers and marking notes.
 - **SymPy** for checking whether maths answers are equivalent.
 
 ## Constraints

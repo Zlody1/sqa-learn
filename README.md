@@ -11,7 +11,7 @@ Unofficial project, not affiliated with or endorsed by Qualifications Scotland (
 | `backend/` | Python, FastAPI |
 | `deploy/` | Staging deploy script and host Nginx site |
 | `.github/workflows/` | CI and staging deployment |
-| `docs/` | [Architecture](docs/architecture.md) and [the reasons behind decisions](docs/decisions.md) |
+| `docs/` | [Architecture](docs/architecture.md), [the reasons behind decisions](docs/decisions.md) and the [task file format](docs/task-format.md) |
 
 ## Run locally
 

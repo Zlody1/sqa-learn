@@ -1,4 +1,5 @@
-// The task format defined and validated by the backend in `app/tasks.py`.
+// What the API sends of the task format, which the backend defines in `app/tasks.py`.
+// A newer backend can send block and shape types that aren't listed here.
 
 export type Position = [x: number, y: number];
 
@@ -19,6 +20,7 @@ export interface TextBlock {
   type: "text";
   text: string;
   marks: number | null;
+  part: string | null;
 }
 
 export interface FormulaBlock {

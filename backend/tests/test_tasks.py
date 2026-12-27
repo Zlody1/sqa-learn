@@ -1,4 +1,3 @@
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -7,16 +6,36 @@ from pydantic import ValidationError
 
 from app.main import app
 from app.samples import SAMPLE_TASKS
-from app.tasks import ImageBlock, Task
+from app.tasks import Task
 
 client = TestClient(app)
-IMAGES = Path(__file__).parents[2] / "frontend" / "public" / "task-images"
 
 
-def make_task(*blocks: dict[str, Any]) -> Task:
+ASKED = {"type": "text", "text": "Why?", "marks": 1}
+ANSWER = {"type": "text", "accepted": ["Because"]}
+
+
+def make_task(*blocks: dict[str, Any], **changes: Any) -> Task:  # noqa: ANN401
+    """A valid task that asks one question after the given blocks."""
     return Task.model_validate(
-        {"id": "t", "title": "T", "subject": "S", "level": "L", "blocks": blocks}
+        {
+            "format_version": 1,
+            "id": "t",
+            "title": "T",
+            "subject": "S",
+            "level": "Higher",
+            "topics": ["Area"],
+            "source": "Original",
+            "modified": "2026-12-26T14:30:00Z",
+            "question": [*blocks, ASKED],
+            "answers": [ANSWER],
+        }
+        | changes
     )
+
+
+def part(name: str | None, marks: int | None = 1) -> dict[str, Any]:
+    return {"type": "text", "text": "Why?", "marks": marks, "part": name}
 
 
 def diagram(*shapes: dict[str, Any], **changes: Any) -> dict[str, Any]:  # noqa: ANN401
@@ -57,11 +76,41 @@ def test_lists_tasks_without_blocks() -> None:
 
 
 @pytest.mark.parametrize("task_id", SAMPLE_TASKS)
-def test_returns_task_that_matches_the_format(task_id: str) -> None:
+def test_returns_question_without_answers(task_id: str) -> None:
     response = client.get(f"/api/tasks/{task_id}")
 
+    task = SAMPLE_TASKS[task_id].task
     assert response.status_code == 200
-    assert Task.model_validate(response.json()) == SAMPLE_TASKS[task_id]
+    assert response.json() == {
+        "id": task.id,
+        "title": task.title,
+        "subject": task.subject,
+        "level": task.level,
+        "blocks": [block.model_dump(mode="json") for block in task.question],
+    }
+
+
+def test_serves_media() -> None:
+    response = client.get("/api/tasks/island-map/media/island-map.png")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.content.startswith(b"\x89PNG")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "missing/media/island-map.png",
+        "island-map/media/other.png",
+        "island-map/media/task.json",
+        "island-map/media/..%2F1-triangular-garden.zip",
+        "triangular-garden/media/island-map.png",
+    ],
+)
+def test_other_media_is_not_found(path: str) -> None:
+    assert client.get(f"/api/tasks/{path}").status_code == 404
 
 
 def test_unknown_task_is_not_found() -> None:
@@ -69,16 +118,14 @@ def test_unknown_task_is_not_found() -> None:
 
 
 def test_samples_cover_every_block_type() -> None:
-    types = {block.type for task in SAMPLE_TASKS.values() for block in task.blocks}
+    types = {
+        block.type for stored in SAMPLE_TASKS.values() for block in stored.task.question
+    }
 
     assert types == {"text", "formula", "diagram", "image"}
 
 
-def test_sample_task_ids_are_unique_and_ordered() -> None:
-    files = list((Path(__file__).parents[1] / "app" / "sample_tasks").glob("*.json"))
-    ids = [Task.model_validate_json(path.read_text("utf-8")).id for path in files]
-
-    assert len(ids) == len(set(ids))
+def test_sample_tasks_are_ordered() -> None:
     assert list(SAMPLE_TASKS)[:3] == ["triangular-garden", "island-map", "pond-bridge"]
     assert list(SAMPLE_TASKS)[-3:] == [
         "basketball-volume",
@@ -87,30 +134,9 @@ def test_sample_task_ids_are_unique_and_ordered() -> None:
     ]
 
 
-def test_sample_images_exist() -> None:
-    blocks = [
-        block
-        for task in SAMPLE_TASKS.values()
-        for block in task.blocks
-        if isinstance(block, ImageBlock)
-    ]
-
-    assert blocks
-    for block in blocks:
-        file = IMAGES / block.path
-        assert file.is_file()
-        header = file.read_bytes()[:8]
-        if file.suffix == ".png":
-            assert header == b"\x89PNG\r\n\x1a\n"
-        elif file.suffix == ".jpg":
-            assert header[:3] == b"\xff\xd8\xff"
-        elif file.suffix == ".webp":
-            assert header[:4] == b"RIFF"
-
-
 def test_accepts_every_block_and_shape() -> None:
     task = make_task(
-        {"type": "text", "text": r"Solve $x^2 = 4$ for \$5", "marks": 2},
+        {"type": "text", "text": r"Solve $x^2 = 4$ for \$5"},
         {"type": "formula", "latex": "x^2"},
         diagram(
             POINT,
@@ -135,7 +161,8 @@ def test_accepts_every_block_and_shape() -> None:
         image(),
     )
 
-    assert len(task.blocks) == 4
+    assert len(task.question) == 5
+    assert task.media == {"maps/island.png"}
 
 
 @pytest.mark.parametrize(
@@ -263,3 +290,51 @@ def test_rejects_invalid_blocks(block: dict[str, Any]) -> None:
 def test_rejects_invalid_diagrams(block: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         make_task(block)
+
+
+def test_parts_have_their_own_answers_and_marks() -> None:
+    task = make_task(
+        question=[part("a", 2), {"type": "formula", "latex": "x"}, part("b-ii", 3)],
+        answers=[
+            ANSWER | {"part": "a"},
+            {
+                "part": "b-ii",
+                "type": "number",
+                "accepted": [{"value": 1.5, "tolerance": 0.1, "unit": "m"}],
+            },
+        ],
+    )
+
+    assert task.marks == 5
+    assert task.answer_types == {"text", "number"}
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"question": [{"type": "text", "text": "No marks"}]},
+        {"question": [ASKED, ASKED], "answers": [ANSWER, ANSWER]},
+        {"question": [part("a"), part("a")], "answers": [ANSWER | {"part": "a"}] * 2},
+        {"question": [part("a"), part("b")], "answers": [ANSWER | {"part": "a"}]},
+        {"answers": [ANSWER, ANSWER | {"part": "b"}]},
+        {"question": [part("a", None), ASKED]},
+        {"answers": []},
+        {"answers": [{"type": "text"}]},
+        {"answers": [{"type": "number", "accepted": []}]},
+        {"answers": [{"type": "dance", "accepted": ["x"]}]},
+        {"explanation": [{"blocks": [ASKED]}]},
+        {"explanation": [{"blocks": []}]},
+        {"topics": []},
+        {"topics": ["Area", "Area"]},
+        {"level": "Nat 5"},
+        {"format_version": 2},
+        {"modified": None},
+        {"modified": "2026-12-26T14:30:00"},
+        {"modified": "2026-12-26T14:30:00+01:00"},
+        {"modified": "2026-13-26T14:30:00Z"},
+    ],
+    ids=lambda changes: str(changes)[:80],
+)
+def test_rejects_invalid_tasks(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        make_task(**changes)

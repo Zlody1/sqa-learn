@@ -3,6 +3,15 @@ import { useId } from "react";
 import type { DiagramBlock, Shape } from "../tasks";
 import { InlineText } from "./Latex";
 
+export const KNOWN_SHAPES: ReadonlySet<string> = new Set<Shape["type"]>([
+  "point",
+  "line",
+  "polygon",
+  "circle",
+  "arc",
+  "label",
+]);
+
 /**
  * Shapes are SVG and scale with the board. Labels are HTML placed over it, so their text stays
  * the same size on every screen. Task coordinates have y pointing up; SVG has it pointing down.
