@@ -7,7 +7,32 @@ Few users expected; running costs should stay close to zero.
 Setup, run and check commands are in `README.md`. This repo will be **public**: never commit
 secrets, personal data or past paper files.
 
-## Status (2026-12-25) - update this section as things change
+## Workflow
+
+- Work starts from a GitHub issue. `P1`-`P4` labels say how soon, "blocked by" links show the
+  dependencies, and the roadmap (issue #20) shows the stages and what each is for.
+- **No ticket needed** for changes that only touch documentation: `README.md`, `CLAUDE.md` and other
+  Markdown files. Anything that changes code, configuration, CI or deployment needs one.
+- Make a new branch for each ticket or documentation change, and open a pull request into `develop`.
+  `develop` is protected: it needs a pull request with passing CI, and every merge deploys stage.
+- `docs/architecture.md` describes the system; update it when the structure changes. Record decisions
+  that would be hard to recall later in `docs/decisions.md`, with the reason and what was turned down.
+  Ask for the reason if the user didn't give one.
+- Mention the issue in the pull request, with `Closes #<number>` when it finishes the ticket.
+
+### Priorities
+
+- At most 3 open tickets in P1 and 5 in P2. The epic and roadmap issues don't count.
+- **When a ticket closes, pull one up:** fill its place from the level below, and so on down to P4.
+  Claude suggests which, and the user decides. Ask in this order: does it unblock others, help
+  learners now, teach something or suit a portfolio, or have a real deadline?
+- New tickets start in P4. To enter P1 or P2 directly, another ticket has to move down. Urgent
+  problems (a broken site, security) skip this.
+- Every fifth ticket is one the user picks because they want to, from any level.
+- At the end of each roadmap stage, go through P4: move up, keep or close. Close a ticket that was
+  already kept twice.
+
+## Status (2026-12-26) - update this section as things change
 
 Done:
 - Template: React welcome page with a form that calls the FastAPI `POST /api/echo` endpoint.
@@ -30,7 +55,8 @@ Done:
   `backend/app/sample_tasks`, display in `frontend/src/board`, Playwright E2E tests in
   `frontend/e2e/` and CI. The chalkboard and the switch between them are in #30 (replace the
   colour variables in `board.css`).
-- `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't commit it.
+- `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't
+  commit it.
 
 Never run yet:
 - Deleting old images from the registry (starts above 30 versions per image).
@@ -40,23 +66,24 @@ Not checked on the VM yet:
 - The one-time log setup, `deploy/logs/setup.sh` (last step of the staging setup in the README).
 - That Docker and Nginx start at boot (`systemctl is-enabled docker nginx`).
 
-Next steps:
-1. Turn on Docker Desktop's WSL integration (uv, and Node 26 through nvm, are installed).
-2. Create `master` when prod is needed; `develop` is the only branch so far.
-3. Database and login.
+Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Desktop's WSL integration
+(uv, and Node 26 through nvm, are installed).
 
 ## Decisions by the user
 
+- Priorities: working features, experience and a portfolio come first; income and grants are a bonus.
 - Stage logs are plain files, readable without sudo, with our own retention.
 - Python backend with type hints (Go was considered), React frontend.
 - Environments: local, stage (deployed from `develop`), prod (deployed from `master`).
   Only stage for now, on an existing shared GCP VM that already runs Nginx.
 - Domain: `sqa.figmat.com`.
 - No database in the template yet.
-- Users will have accounts, using OAuth with several common providers.
+- Users will have accounts, using OAuth 2 with several common providers and no passwords.
 - Terraform will be added later.
+- A task is one internal zip file, `task.json` plus its media, read only by the backend (issue #8, not
+  built yet). Task files won't be kept in this repo; the samples are here only during development.
+- Accepted answers aren't secret: we don't certify anyone.
 - Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
-- Ticket-first workflow, except for documentation-only changes; always a branch and a PR into `develop`.
 
 ## Assumptions to confirm
 
@@ -64,7 +91,8 @@ Next steps:
 
 ## Proposed, not confirmed by the user
 
-- **Supabase** for Postgres and login, replacing the earlier SQLite idea. FastAPI would own all data
+- **Database:** Supabase or SQLite, decided when issue #9 starts; both stay open until then.
+- **Supabase** option, for Postgres and login. FastAPI would own all data
   access and verify Supabase's login tokens; the frontend would use Supabase only for login. Local
   development would use Postgres in Docker. Free plan when checked: 2 projects, 500 MB database,
   pauses after a week without activity, no backups (so schedule our own export).
@@ -76,15 +104,13 @@ Next steps:
 
 - SQA became Qualifications Scotland in February 2026. Past papers may be reproduced to support its
   qualifications only non-commercially, and third-party material inside them may need separate
-  permission. Check https://www.sqa.org.uk/sqa/116107.html before publishing tasks.
+  permission. Being non-commercial isn't enough by itself: ask for permission (issue #21) before
+  publishing any past paper content. Rules: https://www.sqa.org.uk/sqa/116107.html
 - Many users will be under 18: collect as little personal data as possible and check UK rules on
   children's data before launch.
 
 ## Conventions
 
-- Workflow: start work from a GitHub ticket (issue), except for changes that only touch documentation
-  (`README.md`, `CLAUDE.md` and other Markdown files). Every change, documentation included, gets its
-  own branch and a PR into `develop`. Never push directly to `develop`.
 - Backend: mypy strict, ruff, and typed request and response models on every endpoint.
 - The frontend calls the API at the relative path `/api`, so there is no CORS setup.
 - Run the README checks for whichever side changed before calling work done.
