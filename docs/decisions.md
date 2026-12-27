@@ -218,12 +218,28 @@ keep jumping the queue.
 
 **Think again when:** the limits are often ignored, or keeping the order takes longer than a minute.
 
+## 17. A task is one zip file, and its answers aren't secret
+
+**Choice:** a task is a zip with a required `task.json` and all the media it lists. The tool that
+assembles the task writes it, and only the backend reads it. Task files won't be kept in this repo;
+the samples are here only during development. ([#8](https://github.com/Zlody1/sqa-learn/issues/8))
+
+**Why:** the first version kept the JSON in the backend and the images in the frontend, so one task was
+split across both and nothing checked that they matched.
+
+**Answers:** we don't certify anyone, so accepted answers don't need protecting.
+
+**Turned down:** a folder for each task, to see changes in Git. The files won't live in Git.
+
+**Remember:** the zip is internal. Learners and teachers never see it; the API serves the question and
+its media.
+
 ## Open questions
 
 | Question | Options so far | Where |
 |---|---|---|
 | Database for progress | Supabase's free plan, or SQLite on the VM | [#9](https://github.com/Zlody1/sqa-learn/issues/9) |
-| Where tasks are stored | Files, SQLite, Supabase, or a mix | [#12](https://github.com/Zlody1/sqa-learn/issues/12) |
+| Where tasks are stored | Zip files, SQLite or Supabase | [#12](https://github.com/Zlody1/sqa-learn/issues/12) |
 | How learners answer | Website, a chat app through MCP, or both | [#14](https://github.com/Zlody1/sqa-learn/issues/14) |
 | Protecting under-18s | Proposed: the same protection for everyone, no age question | [#22](https://github.com/Zlody1/sqa-learn/issues/22) |
 | Reading aloud | Browser speech, or stored audio | [#18](https://github.com/Zlody1/sqa-learn/issues/18) |

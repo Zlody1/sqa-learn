@@ -79,6 +79,9 @@ Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Deskt
 - No database in the template yet.
 - Users will have accounts, using OAuth 2 with several common providers and no passwords.
 - Terraform will be added later.
+- A task is one internal zip file, `task.json` plus its media, read only by the backend (issue #8, not
+  built yet). Task files won't be kept in this repo; the samples are here only during development.
+- Accepted answers aren't secret: we don't certify anyone.
 - Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
 
 ## Assumptions to confirm
