@@ -25,3 +25,6 @@ gha-creds-*.json
 .DS_Store
 .idea/
 .vscode/
+
+# Design drafts with past paper wording
+frontend/design/
