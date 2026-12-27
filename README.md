@@ -9,9 +9,10 @@ Unofficial project, not affiliated with or endorsed by Qualifications Scotland (
 |---|---|
 | `frontend/` | React, TypeScript, Vite |
 | `backend/` | Python, FastAPI |
+| `sample_tasks/` | Original sample tasks, for development and tests |
 | `deploy/` | Staging deploy script and host Nginx site |
 | `.github/workflows/` | CI and staging deployment |
-| `docs/` | [Architecture](docs/architecture.md) and [the reasons behind decisions](docs/decisions.md) |
+| `docs/` | [Architecture](docs/architecture.md), [the reasons behind decisions](docs/decisions.md) and the [task file format](docs/task-format.md) |
 
 ## Run locally
 
@@ -54,6 +55,32 @@ cd frontend && npm run test:e2e
 | prod | `master` | sqa.figmat.com (deployment not set up yet) |
 
 Request path on the VM: host Nginx → frontend container (`127.0.0.1:8081`) → `/api` to the backend container.
+
+## Tasks on the server
+
+Stage reads task files from `/srv/sqa-stage/tasks` on the VM. Changes show on the next page load, without
+a restart or deployment. The folder starts empty. Once, make your own account its owner:
+
+```sh
+gcloud compute ssh <vm> --project=<project> --zone=<zone> --tunnel-through-iap \
+  --command='sudo mkdir -p /srv/sqa-stage/tasks && sudo chown "$USER" /srv/sqa-stage/tasks'
+```
+
+Then copy task files there, for example the samples:
+
+```sh
+gcloud compute scp sample_tasks/*.zip <vm>:/srv/sqa-stage/tasks/ \
+  --project=<project> --zone=<zone> --tunnel-through-iap
+```
+
+- **Check a file first:** `cd backend && uv run python -m app.task_tool check <file>.zip`. An invalid file
+  is skipped, and `backend.log` says why.
+- **To correct a task,** copy the new zip over the old one, with the same name. Two files with the same
+  task `id` don't replace each other: only the first is shown.
+- **To remove a task,** delete its file.
+- Replace files, not the folder itself, and keep the originals: nothing backs the folder up.
+
+How to make a task file is in the [specification](docs/task-format.md#making-and-checking-files).
 
 ## Staging logs
 

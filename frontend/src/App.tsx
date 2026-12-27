@@ -31,6 +31,7 @@ function TaskList() {
 
   if (tasks.kind === "loading") return <p>Loading tasks…</p>;
   if (tasks.kind === "error") return <p>Tasks could not be loaded. Please try again.</p>;
+  if (tasks.value.length === 0) return <p>There are no tasks yet.</p>;
   return (
     <div className="task-groups">
       {groupBySubject(tasks.value).map(([subject, items]) => (

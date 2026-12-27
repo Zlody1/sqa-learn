@@ -12,5 +12,8 @@ COPY app ./app
 RUN useradd --system --no-create-home app
 USER app
 
+# Task files aren't in the image; compose.yaml mounts a folder here.
+ENV TASKS_DIR=/tasks
+
 EXPOSE 8000
 CMD [".venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -25,6 +25,9 @@ don't need an entry.
 | [14](#14-features-and-portfolio-before-income) | Features and portfolio before income | 2026-12-26 |
 | [15](#15-tickets-first-except-for-documentation) | Tickets first, except for documentation | 2026-12-26 |
 | [16](#16-closing-a-ticket-pulls-the-next-one-up) | Closing a ticket pulls the next one up | 2026-12-26 |
+| [17](#17-a-task-is-one-zip-file-and-its-answers-arent-secret) | A task is one zip file, and its answers aren't secret | 2026-12-26 |
+| [18](#18-the-task-format-stores-each-fact-once) | The task format stores each fact once | 2026-12-27 |
+| [19](#19-tasks-are-in-a-folder-on-the-server) | Tasks are in a folder on the server | 2026-12-27 |
 
 Not decided yet: [open questions](#open-questions).
 
@@ -231,15 +234,50 @@ split across both and nothing checked that they matched.
 
 **Turned down:** a folder for each task, to see changes in Git. The files won't live in Git.
 
+**Partly replaced by:** [19](#19-tasks-are-in-a-folder-on-the-server), which keeps the samples here.
+
 **Remember:** the zip is internal. Learners and teachers never see it; the API serves the question and
 its media.
+
+## 18. The task format stores each fact once
+
+**Choice:** total marks, answer types and the list of media are worked out from the blocks and answers.
+They aren't fields in `task.json`. ([#8](https://github.com/Zlody1/sqa-learn/issues/8),
+[specification](task-format.md))
+
+**Why:** a stored copy can disagree with the content, and every tool would have to keep it right.
+
+**Also chosen:** new block and answer types don't raise the format's version number, because existing
+tasks stay valid. Only changes that break existing tasks do, and the backend then upgrades older files
+as it reads them.
+
+**Remember:** the backend rejects anything it doesn't know, but the page shows a fallback, because a
+learner can have an old page open during a deployment.
+
+## 19. Tasks are in a folder on the server
+
+**Choice:** the zip files are in a folder on the VM, mounted read only into the backend container. The
+backend notices changed files by itself. ([#12](https://github.com/Zlody1/sqa-learn/issues/12))
+
+**Why:** a task can be added or corrected without a code change or a deployment, at no extra cost.
+
+**Turned down:** task files inside the Docker image, as the first version had.
+
+**Samples:** the 11 original ones stay in the repo, in `sample_tasks/`, for development and tests. This
+changes the part of 17 that kept them only during development.
+
+**Remember:**
+
+- Nothing backs up the folder, so keep the originals somewhere else.
+- Browsers must ask whether an image changed. When they could keep it for an hour, a corrected task
+  showed its new text with the old image.
+- Replace files in the folder, never the folder itself: a running container keeps the old one.
 
 ## Open questions
 
 | Question | Options so far | Where |
 |---|---|---|
 | Database for progress | Supabase's free plan, or SQLite on the VM | [#9](https://github.com/Zlody1/sqa-learn/issues/9) |
-| Where tasks are stored | Zip files, SQLite or Supabase | [#12](https://github.com/Zlody1/sqa-learn/issues/12) |
 | How learners answer | Website, a chat app through MCP, or both | [#14](https://github.com/Zlody1/sqa-learn/issues/14) |
 | Protecting under-18s | Proposed: the same protection for everyone, no age question | [#22](https://github.com/Zlody1/sqa-learn/issues/22) |
 | Reading aloud | Browser speech, or stored audio | [#18](https://github.com/Zlody1/sqa-learn/issues/18) |

@@ -69,13 +69,20 @@ test("links to each task grouped by subject", async () => {
 
 test("shows the task from the address", async () => {
   window.history.replaceState(null, "", "/tasks/a-task");
-  const task = { ...summary, blocks: [{ type: "text", text: "Read this.", marks: null }] };
+  const task = { ...summary, blocks: [{ type: "text", text: "Read this.", marks: null, part: null }] };
   stubApi({ "/api/tasks/a-task": Response.json(task) });
   render(<App />);
 
   expect(await screen.findByRole("heading", { name: "A task" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "All tasks" }).getAttribute("href")).toBe("/");
   expect(screen.getByText("Read this.")).toBeTruthy();
+});
+
+test("says when there are no tasks", async () => {
+  stubApi({ "/api/tasks": Response.json([]) });
+  render(<App />);
+
+  expect(await screen.findByText("There are no tasks yet.")).toBeTruthy();
 });
 
 test("shows an error when the task list fails to load", async () => {

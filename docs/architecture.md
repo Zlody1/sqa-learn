@@ -14,13 +14,13 @@ flowchart LR
         subgraph compose[Docker Compose project: sqa-stage]
             frontend[frontend container<br/>Nginx and built React app]
             backend[backend container<br/>FastAPI]
-            samples[(Sample task files<br/>inside the image)]
         end
+        tasks[(Folder of task zips<br/>/srv/sqa-stage/tasks)]
     end
     learner -->|HTTPS| nginx
     nginx -->|127.0.0.1:8081| frontend
     frontend -->|/api, port 8000| backend
-    backend -->|read once at startup| samples
+    backend -->|mounted, read only| tasks
 ```
 
 There is no database, login or LLM yet. The backend keeps nothing between requests, so the
@@ -39,40 +39,57 @@ containers can be replaced at any time without losing data.
 
 ```mermaid
 sequenceDiagram
-    participant F as Task files (JSON)
+    participant F as Task files (zip)
     participant B as Backend
     participant R as React app
-    Note over F,B: At startup
+    Note over F,B: At startup, and when a file changes
     F->>B: Read every file
-    B->>B: Validate (an invalid file stops the start)
-    Note over B,R: When a learner opens /tasks/pond-bridge
-    R->>B: GET /api/tasks/pond-bridge
-    B-->>R: Task as an ordered list of blocks
+    B->>B: Validate (an invalid file is skipped and logged)
+    Note over B,R: When a learner opens /tasks/island-map
+    R->>B: GET /api/tasks/island-map
+    B-->>R: Question as an ordered list of blocks
     R->>R: Draw each block in order
+    R->>B: GET /api/tasks/island-map/media/island-map.png
+    F->>B: Read that file from the zip
+    B-->>R: Image
 ```
 
-A task is a list of typed blocks. The backend defines them in `backend/app/tasks.py`, and
-`frontend/src/tasks.ts` repeats the same types by hand, so **change both together**.
+A task is a zip file with a `task.json` and its media, specified in [task-format.md](task-format.md).
+`backend/app/tasks.py` defines the content and `backend/app/task_file.py` reads and writes the zip. The
+API sends only the question; answers and the explanation stay in the backend for now.
+
+Task files are in a folder outside the containers, which Compose mounts at `/tasks`. For each request,
+the backend (`task_store.py`) checks which files changed and reads only those, so adding, replacing or
+removing a file needs no restart. The 11 samples in `sample_tasks/` are what development and the tests
+use; they aren't in the image.
+
+A question is a list of typed blocks. `frontend/src/tasks.ts` repeats the backend's types by hand, so
+**change both together**.
 
 | Block | Stored as | Drawn as | If it is broken |
 |---|---|---|---|
 | Text | Plain text with LaTeX between `$` signs, optional marks | HTML and KaTeX | Shows the LaTeX source |
 | Formula | LaTeX | KaTeX; scrolls inside its own block | Shows the LaTeX source |
 | Diagram | Shapes with coordinates, and a description | SVG, with labels as HTML on top | Rejected by the backend |
-| Image | Path, description and size | `<img>` from `frontend/public/task-images` | Shows the description |
+| Image | Path, description and size | `<img>` from the API | Shows the description |
+
+A block or shape type that the page doesn't know, because the page is older than the task, is replaced
+by a message and the block's description.
 
 Diagram coordinates start at the bottom left with y pointing up, as in maths. SVG points down, so
 `Diagram.tsx` flips them.
 
 To add a block type: add the model in `tasks.py`, the type in `tasks.ts`, a case in
-`BlockView` in `Board.tsx`, a sample task that uses it, and tests on both sides.
+`BlockView` in `Board.tsx`, a sample task that uses it, and tests on both sides. For a shape, the case
+goes in `Drawing` in `Diagram.tsx`, with its name in `KNOWN_SHAPES`. Then update the specification.
 
 ## API
 
 | Endpoint | Returns |
 |---|---|
 | `GET /api/tasks` | Title, subject and level of every task, without blocks |
-| `GET /api/tasks/{id}` | One full task, or 404 |
+| `GET /api/tasks/{id}` | One task's question, without answers or explanation, or 404 |
+| `GET /api/tasks/{id}/media/{path}` | A media file from the task's zip, or 404. Browsers ask each time whether their copy is still right |
 | `GET /api/health` | `{"status": "ok"}`, used by the container health check |
 | `POST /api/echo` | The same message; used to check that the frontend reaches the backend |
 

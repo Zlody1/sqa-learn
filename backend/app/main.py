@@ -1,13 +1,21 @@
+import hashlib
+import os
+from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from app.access_log import hide_health_checks
-from app.samples import SAMPLE_TASKS
-from app.tasks import Task, TaskSummary
+from app.task_file import media_type
+from app.task_store import StoredTask, TaskStore
+from app.tasks import TaskQuestion, TaskSummary
 
 hide_health_checks()
+
+# The containers set TASKS_DIR; without it, development uses the samples in the repository.
+SAMPLE_TASKS = Path(__file__).parents[2] / "sample_tasks"
+store = TaskStore(Path(os.environ.get("TASKS_DIR") or SAMPLE_TASKS))
 
 app = FastAPI(
     title="SQA Learn API",
@@ -39,19 +47,61 @@ def echo(body: EchoRequest) -> EchoResponse:
     return EchoResponse(message=body.message)
 
 
+def find_task(task_id: str) -> StoredTask:
+    stored = store.tasks().get(task_id)
+    if stored is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return stored
+
+
 @app.get("/api/tasks")
-async def list_tasks() -> list[TaskSummary]:
+def list_tasks() -> list[TaskSummary]:
     return [
         TaskSummary(
-            id=task.id, title=task.title, subject=task.subject, level=task.level
+            id=stored.task.id,
+            title=stored.task.title,
+            subject=stored.task.subject,
+            level=stored.task.level,
         )
-        for task in SAMPLE_TASKS.values()
+        for stored in store.tasks().values()
     ]
 
 
 @app.get("/api/tasks/{task_id}", responses={404: {"description": "Task not found"}})
-async def get_task(task_id: str) -> Task:
-    task = SAMPLE_TASKS.get(task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
-    return task
+def get_task(task_id: str) -> TaskQuestion:
+    task = find_task(task_id).task
+    return TaskQuestion(
+        id=task.id,
+        title=task.title,
+        subject=task.subject,
+        level=task.level,
+        blocks=task.question,
+    )
+
+
+@app.get(
+    "/api/tasks/{task_id}/media/{path:path}",
+    response_class=Response,
+    responses={
+        200: {"description": "The media file", "content": {"image/*": {}}},
+        304: {"description": "The browser's copy is still right"},
+        404: {"description": "Task or media file not found"},
+    },
+)
+def get_media(
+    task_id: str, path: str, if_none_match: Annotated[str, Header()] = ""
+) -> Response:
+    data = find_task(task_id).media(path)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Media file not found")
+    etag = f'"{hashlib.sha256(data).hexdigest()}"'
+    headers = {
+        # Browsers may keep the file, but ask each time whether it changed. Otherwise a
+        # corrected task could show its new text with an old image.
+        "Cache-Control": "no-cache",
+        "ETag": etag,
+        "X-Content-Type-Options": "nosniff",
+    }
+    if etag in if_none_match:
+        return Response(status_code=304, headers=headers)
+    return Response(data, media_type=media_type(path), headers=headers)

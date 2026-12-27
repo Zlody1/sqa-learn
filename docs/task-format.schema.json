@@ -1,0 +1,870 @@
+{
+  "$defs": {
+    "AcceptedNumber": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "tolerance": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Tolerance",
+          "type": "number"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "AcceptedNumber",
+      "type": "object"
+    },
+    "ArcShape": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "arc",
+          "title": "Type",
+          "type": "string"
+        },
+        "centre": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Centre",
+          "type": "array"
+        },
+        "radius": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Radius",
+          "type": "number"
+        },
+        "start_angle": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Start Angle",
+          "type": "number"
+        },
+        "end_angle": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "End Angle",
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "centre",
+        "radius",
+        "start_angle",
+        "end_angle"
+      ],
+      "title": "ArcShape",
+      "type": "object"
+    },
+    "CircleShape": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "circle",
+          "title": "Type",
+          "type": "string"
+        },
+        "centre": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Centre",
+          "type": "array"
+        },
+        "radius": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Radius",
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "centre",
+        "radius"
+      ],
+      "title": "CircleShape",
+      "type": "object"
+    },
+    "DiagramBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "diagram",
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Description",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Width",
+          "type": "number"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Height",
+          "type": "number"
+        },
+        "shapes": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "arc": "#/$defs/ArcShape",
+                "circle": "#/$defs/CircleShape",
+                "label": "#/$defs/LabelShape",
+                "line": "#/$defs/LineShape",
+                "point": "#/$defs/PointShape",
+                "polygon": "#/$defs/PolygonShape"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/PointShape"
+              },
+              {
+                "$ref": "#/$defs/LineShape"
+              },
+              {
+                "$ref": "#/$defs/PolygonShape"
+              },
+              {
+                "$ref": "#/$defs/CircleShape"
+              },
+              {
+                "$ref": "#/$defs/ArcShape"
+              },
+              {
+                "$ref": "#/$defs/LabelShape"
+              }
+            ]
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "title": "Shapes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "description",
+        "width",
+        "height",
+        "shapes"
+      ],
+      "title": "DiagramBlock",
+      "type": "object"
+    },
+    "FormulaBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "formula",
+          "title": "Type",
+          "type": "string"
+        },
+        "latex": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Latex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "latex"
+      ],
+      "title": "FormulaBlock",
+      "type": "object"
+    },
+    "ImageBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 200,
+          "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*\\.(png|jpg|webp)$",
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Description",
+          "type": "string"
+        },
+        "width": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "type",
+        "description",
+        "width",
+        "height"
+      ],
+      "title": "ImageBlock",
+      "type": "object"
+    },
+    "LabelShape": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "label",
+          "title": "Type",
+          "type": "string"
+        },
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "placement": {
+          "default": "centre",
+          "enum": [
+            "centre",
+            "above",
+            "below",
+            "left",
+            "right"
+          ],
+          "title": "Placement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "at",
+        "text"
+      ],
+      "title": "LabelShape",
+      "type": "object"
+    },
+    "LineShape": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "line",
+          "title": "Type",
+          "type": "string"
+        },
+        "start": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Start",
+          "type": "array"
+        },
+        "end": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "End",
+          "type": "array"
+        },
+        "dashed": {
+          "default": false,
+          "title": "Dashed",
+          "type": "boolean"
+        },
+        "arrow": {
+          "default": false,
+          "title": "Arrow",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "start",
+        "end"
+      ],
+      "title": "LineShape",
+      "type": "object"
+    },
+    "NumberAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part"
+        },
+        "marking_notes": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Marking Notes",
+          "type": "array"
+        },
+        "type": {
+          "const": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "accepted": {
+          "items": {
+            "$ref": "#/$defs/AcceptedNumber"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Accepted",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "accepted"
+      ],
+      "title": "NumberAnswer",
+      "type": "object"
+    },
+    "PointShape": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "point",
+          "title": "Type",
+          "type": "string"
+        },
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "at"
+      ],
+      "title": "PointShape",
+      "type": "object"
+    },
+    "PolygonShape": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "polygon",
+          "title": "Type",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 100,
+          "minItems": 3,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "points"
+      ],
+      "title": "PolygonShape",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "diagram": "#/$defs/DiagramBlock",
+                "formula": "#/$defs/FormulaBlock",
+                "image": "#/$defs/ImageBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/FormulaBlock"
+              },
+              {
+                "$ref": "#/$defs/DiagramBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              }
+            ]
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Blocks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "blocks"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TextAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part"
+        },
+        "marking_notes": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Marking Notes",
+          "type": "array"
+        },
+        "type": {
+          "const": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "accepted": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Accepted",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "TextAnswer",
+      "type": "object"
+    },
+    "TextBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "marks": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marks"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part"
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "title": "TextBlock",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Title",
+      "type": "string"
+    },
+    "subject": {
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Subject",
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "National 3",
+        "National 4",
+        "National 5",
+        "Higher",
+        "Advanced Higher"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "format_version": {
+      "const": 1,
+      "title": "Format Version",
+      "type": "integer"
+    },
+    "topics": {
+      "items": {
+        "maxLength": 100,
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Topics",
+      "type": "array"
+    },
+    "year": {
+      "anyOf": [
+        {
+          "maximum": 2100,
+          "minimum": 1900,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Year"
+    },
+    "paper": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Paper"
+    },
+    "question_number": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9A-Za-z()]{1,20}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Question Number"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source"
+    },
+    "author": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Author"
+    },
+    "modified": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "title": "Modified",
+      "type": "string"
+    },
+    "question": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "diagram": "#/$defs/DiagramBlock",
+            "formula": "#/$defs/FormulaBlock",
+            "image": "#/$defs/ImageBlock",
+            "text": "#/$defs/TextBlock"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/TextBlock"
+          },
+          {
+            "$ref": "#/$defs/FormulaBlock"
+          },
+          {
+            "$ref": "#/$defs/DiagramBlock"
+          },
+          {
+            "$ref": "#/$defs/ImageBlock"
+          }
+        ]
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Question",
+      "type": "array"
+    },
+    "answers": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "number": "#/$defs/NumberAnswer",
+            "text": "#/$defs/TextAnswer"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/NumberAnswer"
+          },
+          {
+            "$ref": "#/$defs/TextAnswer"
+          }
+        ]
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Answers",
+      "type": "array"
+    },
+    "explanation": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "maxItems": 50,
+      "title": "Explanation",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "subject",
+    "level",
+    "format_version",
+    "topics",
+    "modified",
+    "question",
+    "answers"
+  ],
+  "title": "Task",
+  "type": "object"
+}

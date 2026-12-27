@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
-import type { Block, Task } from "../tasks";
+import type { Block } from "../tasks";
 import { Board } from "./Board";
 
 afterEach(cleanup);
@@ -13,8 +13,8 @@ function show(...blocks: Block[]) {
 
 test("shows text with inline formulas, literal dollars and marks", () => {
   const container = show(
-    { type: "text", text: "Solve $x^2$ for \\$5 <b>now</b>.", marks: 1 },
-    { type: "text", text: "Explain.", marks: 3 },
+    { type: "text", text: "Solve $x^2$ for \\$5 <b>now</b>.", marks: 1, part: null },
+    { type: "text", text: "Explain.", marks: 3, part: null },
   );
 
   expect(container.querySelectorAll(".text-block .katex")).toHaveLength(1);
@@ -32,8 +32,8 @@ test("shows a formula with MathML for screen readers", () => {
 test("shows the source of a broken formula and the rest of the task", () => {
   show(
     { type: "formula", latex: "\\frac{1}{" },
-    { type: "text", text: "Broken $\\nope$ inline.", marks: null },
-    { type: "text", text: "Still here.", marks: null },
+    { type: "text", text: "Broken $\\nope$ inline.", marks: null, part: null },
+    { type: "text", text: "Still here.", marks: null, part: null },
   );
 
   expect(screen.getByText("\\frac{1}{")).toBeTruthy();
@@ -79,7 +79,7 @@ test("shows an image, and its description when it fails to load", () => {
   show({ type: "image", path: "map.png", description: "A map", width: 80, height: 60 });
 
   const image = screen.getByRole("img", { name: "A map" });
-  expect(image.getAttribute("src")).toBe("/task-images/map.png");
+  expect(image.getAttribute("src")).toBe("/api/tasks/t/media/map.png");
 
   fireEvent.error(image);
 
@@ -102,49 +102,27 @@ test("uses unique arrow marker ids across diagrams", () => {
   expect(new Set(markers.map((marker) => marker.id)).size).toBe(2);
 });
 
-const samples = import.meta.glob<Task>("../../../backend/app/sample_tasks/*.json", {
-  eager: true,
-  import: "default",
+test("shows a fallback for a block type it doesn't know, and the rest of the task", () => {
+  show(
+    { type: "audio", path: "bird.mp3", description: "A bird singing" } as unknown as Block,
+    { type: "hologram" } as unknown as Block,
+    { type: "text", text: "Still here.", marks: null, part: null },
+  );
+
+  expect(screen.getAllByText(/can't be shown/)).toHaveLength(2);
+  expect(screen.getByText("It shows: A bird singing")).toBeTruthy();
+  expect(screen.getByText("Still here.")).toBeTruthy();
 });
 
-test("finds the sample tasks", () => {
-  expect(Object.keys(samples)).toHaveLength(11);
-});
+test("describes a diagram that has a shape it doesn't know", () => {
+  show({
+    type: "diagram",
+    description: "A star",
+    width: 10,
+    height: 5,
+    shapes: [{ type: "star", at: [1, 1] }],
+  } as unknown as Block);
 
-test.each(Object.entries(samples))("renders %s cleanly without regressions", (_, sample) => {
-  const { container } = render(<Board task={sample} />);
-
-  expect(screen.getByRole("heading", { name: sample.title })).toBeTruthy();
-  expect(container.querySelector(".broken-formula")).toBeNull();
-  expect(container.querySelector(".broken-image")).toBeNull();
-
-  for (const image of container.querySelectorAll("img")) {
-    expect(image.getAttribute("src")).toMatch(/^\/task-images\//);
-    expect(image.getAttribute("alt")?.trim()).toBeTruthy();
-    expect(Number(image.getAttribute("width"))).toBeGreaterThan(0);
-    expect(Number(image.getAttribute("height"))).toBeGreaterThan(0);
-  }
-
-  for (const diagram of container.querySelectorAll(".diagram")) {
-    expect(diagram.getAttribute("aria-label")?.trim()).toBeTruthy();
-    const svg = diagram.querySelector("svg");
-    expect(svg?.getAttribute("viewBox")).toBeTruthy();
-    for (const arc of diagram.querySelectorAll("path.arc")) {
-      const d = arc.getAttribute("d") ?? "";
-      expect(d).toMatch(/^M[\d.-]+ [\d.-]+ A[\d.-]+ [\d.-]+ 0 [01] 0 [\d.-]+ [\d.-]+$/);
-    }
-    for (const line of diagram.querySelectorAll("line[marker-end]")) {
-      const match = /^url\(#(.+)\)$/.exec(line.getAttribute("marker-end") ?? "");
-      expect(match?.[1]).toBeTruthy();
-      expect(svg?.querySelector(`marker[id="${match?.[1]}"]`)).toBeTruthy();
-    }
-    for (const label of diagram.querySelectorAll<HTMLElement>(".label")) {
-      const left = Number.parseFloat(label.style.left);
-      const top = Number.parseFloat(label.style.top);
-      expect(left).toBeGreaterThanOrEqual(0);
-      expect(left).toBeLessThanOrEqual(100);
-      expect(top).toBeGreaterThanOrEqual(0);
-      expect(top).toBeLessThanOrEqual(100);
-    }
-  }
+  expect(screen.queryByRole("img")).toBeNull();
+  expect(screen.getByText("It shows: A star")).toBeTruthy();
 });
