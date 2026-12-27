@@ -28,9 +28,9 @@ Done:
   `/` groups all tasks by subject with direct links. Format and validation are in
   `backend/app/tasks.py` (supports `arc` shapes and `arrow` lines), 11 original samples in
   `backend/app/sample_tasks`, display in `frontend/src/board`, Playwright E2E tests in
-  `frontend/e2e/` and CI. Still open in #2: the chalkboard and the switch between them (replace the
+  `frontend/e2e/` and CI. The chalkboard and the switch between them are in #30 (replace the
   colour variables in `board.css`).
-- `frontend/design/` holds static design drafts with past paper wording: don't commit it.
+- `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't commit it.
 
 Never run yet:
 - Deleting old images from the registry (starts above 30 versions per image).
@@ -56,6 +56,7 @@ Next steps:
 - Users will have accounts, using OAuth with several common providers.
 - Terraform will be added later.
 - Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
+- Ticket-first workflow, except for documentation-only changes; always a branch and a PR into `develop`.
 
 ## Assumptions to confirm
 
@@ -81,6 +82,9 @@ Next steps:
 
 ## Conventions
 
+- Workflow: start work from a GitHub ticket (issue), except for changes that only touch documentation
+  (`README.md`, `CLAUDE.md` and other Markdown files). Every change, documentation included, gets its
+  own branch and a PR into `develop`. Never push directly to `develop`.
 - Backend: mypy strict, ruff, and typed request and response models on every endpoint.
 - The frontend calls the API at the relative path `/api`, so there is no CORS setup.
 - Run the README checks for whichever side changed before calling work done.
