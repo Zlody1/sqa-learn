@@ -14,13 +14,13 @@ flowchart LR
         subgraph compose[Docker Compose project: sqa-stage]
             frontend[frontend container<br/>Nginx and built React app]
             backend[backend container<br/>FastAPI]
-            samples[(Sample task zips<br/>inside the image)]
         end
+        tasks[(Folder of task zips<br/>/srv/sqa-stage/tasks)]
     end
     learner -->|HTTPS| nginx
     nginx -->|127.0.0.1:8081| frontend
     frontend -->|/api, port 8000| backend
-    backend -->|tasks at startup,<br/>media on request| samples
+    backend -->|mounted, read only| tasks
 ```
 
 There is no database, login or LLM yet. The backend keeps nothing between requests, so the
@@ -42,9 +42,9 @@ sequenceDiagram
     participant F as Task files (zip)
     participant B as Backend
     participant R as React app
-    Note over F,B: At startup
+    Note over F,B: At startup, and when a file changes
     F->>B: Read every file
-    B->>B: Validate (an invalid file stops the start)
+    B->>B: Validate (an invalid file is skipped and logged)
     Note over B,R: When a learner opens /tasks/island-map
     R->>B: GET /api/tasks/island-map
     B-->>R: Question as an ordered list of blocks
@@ -57,6 +57,11 @@ sequenceDiagram
 A task is a zip file with a `task.json` and its media, specified in [task-format.md](task-format.md).
 `backend/app/tasks.py` defines the content and `backend/app/task_file.py` reads and writes the zip. The
 API sends only the question; answers and the explanation stay in the backend for now.
+
+Task files are in a folder outside the containers, which Compose mounts at `/tasks`. For each request,
+the backend (`task_store.py`) checks which files changed and reads only those, so adding, replacing or
+removing a file needs no restart. The 11 samples in `sample_tasks/` are what development and the tests
+use; they aren't in the image.
 
 A question is a list of typed blocks. `frontend/src/tasks.ts` repeats the backend's types by hand, so
 **change both together**.
@@ -84,7 +89,7 @@ goes in `Drawing` in `Diagram.tsx`, with its name in `KNOWN_SHAPES`. Then update
 |---|---|
 | `GET /api/tasks` | Title, subject and level of every task, without blocks |
 | `GET /api/tasks/{id}` | One task's question, without answers or explanation, or 404 |
-| `GET /api/tasks/{id}/media/{path}` | A media file from the task's zip, or 404. Browsers keep it for an hour |
+| `GET /api/tasks/{id}/media/{path}` | A media file from the task's zip, or 404. Browsers ask each time whether their copy is still right |
 | `GET /api/health` | `{"status": "ok"}`, used by the container health check |
 | `POST /api/echo` | The same message; used to check that the frontend reaches the backend |
 

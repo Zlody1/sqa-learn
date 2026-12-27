@@ -51,13 +51,16 @@ Done:
   daily files kept 30 days (`deploy/logs`). Tested locally with a private rsyslog and logrotate.
 - Whiteboard for tasks (issue #2): `/tasks/<id>` shows typed blocks from `GET /api/tasks/{id}`, and
   `/` groups all tasks by subject with direct links. Display is in
-  `frontend/src/board`, Playwright E2E tests in `frontend/e2e/` and CI. The chalkboard and the switch between them are in #30 (replace the
-  colour variables in `board.css`).
+  `frontend/src/board`, Playwright E2E tests in `frontend/e2e/` and CI. The chalkboard and
+  the switch between them are in #30 (replace the colour variables in `board.css`).
 - Task files (issue #8): a zip with `task.json` and its media, specified in `docs/task-format.md`. Models
   are in `backend/app/tasks.py`, zip reading and writing in `task_file.py`, and the command line tool
   (`assemble`, `check`, `schema`) in `task_tool.py`. 11 original samples are in
-  `backend/app/sample_tasks`; to change one, unpack it, edit it and assemble it again. The API doesn't
+  `sample_tasks/`; to change one, unpack it, edit it and assemble it again. The API doesn't
   send answers or explanations yet (#5, #6).
+- Tasks are read from the folder in `TASKS_DIR` (`backend/app/task_store.py`), without a restart when files
+  change. Local default: `sample_tasks/`. Stage: `/srv/sqa-stage/tasks`, mounted into the backend; it
+  starts empty (README, "Tasks on the server").
 - `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't
   commit it.
 
@@ -85,6 +88,7 @@ Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Deskt
 - Terraform will be added later.
 - A task is one internal zip file, `task.json` plus its media, read only by the backend (issue #8).
   The 11 samples stay in this repo; other task files won't be kept here.
+- Tasks are in a folder on the server that is mounted into the container, not in the image.
 - Tasks can come from past papers or be written by others, such as teachers, so paper details are
   optional and a task can have an author.
 - Accepted answers aren't secret: we don't certify anyone.

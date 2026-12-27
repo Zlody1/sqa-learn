@@ -4,11 +4,13 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.main import SAMPLE_TASKS as SAMPLES_FOLDER
 from app.main import app
-from app.samples import SAMPLE_TASKS
+from app.task_store import TaskStore
 from app.tasks import Task
 
 client = TestClient(app)
+SAMPLE_TASKS = TaskStore(SAMPLES_FOLDER).tasks()
 
 
 ASKED = {"type": "text", "text": "Why?", "marks": 1}
@@ -99,6 +101,17 @@ def test_serves_media() -> None:
     assert response.content.startswith(b"\x89PNG")
 
 
+def test_browser_asks_whether_media_changed() -> None:
+    url = "/api/tasks/island-map/media/island-map.png"
+    first = client.get(url)
+
+    assert first.headers["cache-control"] == "no-cache"
+    same = client.get(url, headers={"If-None-Match": first.headers["etag"]})
+    assert (same.status_code, same.content) == (304, b"")
+    changed = client.get(url, headers={"If-None-Match": '"an older image"'})
+    assert (changed.status_code, changed.content) == (200, first.content)
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -125,7 +138,8 @@ def test_samples_cover_every_block_type() -> None:
     assert types == {"text", "formula", "diagram", "image"}
 
 
-def test_sample_tasks_are_ordered() -> None:
+def test_every_sample_is_valid_and_ordered() -> None:
+    assert len(SAMPLE_TASKS) == len(list(SAMPLES_FOLDER.glob("*.zip"))) == 11
     assert list(SAMPLE_TASKS)[:3] == ["triangular-garden", "island-map", "pond-bridge"]
     assert list(SAMPLE_TASKS)[-3:] == [
         "basketball-volume",

@@ -81,5 +81,17 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:8080/ | grep -q '<div id="root">'
           curl --fail --silent --show-error -H 'Content-Type: application/json' \
             -d '{"message":"ci"}' http://127.0.0.1:8080/api/echo | grep -q '"ci"'
+      - name: Read a task and its image from the mounted folder
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/tasks/island-map | grep -q island-map.png
+          curl --fail --silent --show-error --output /dev/null \
+            http://127.0.0.1:8080/api/tasks/island-map/media/island-map.png
+      - name: Change the folder while the containers run
+        run: |
+          mv sample_tasks/2-island-map.zip "$RUNNER_TEMP/"
+          curl --silent --output /dev/null --write-out '%{http_code}' \
+            http://127.0.0.1:8080/api/tasks/island-map | grep -qx 404
+          mv "$RUNNER_TEMP/2-island-map.zip" sample_tasks/
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/api/tasks/island-map
       - if: failure()
         run: docker compose logs

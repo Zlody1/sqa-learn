@@ -6,6 +6,10 @@ set -euo pipefail
 export COMPOSE_PROJECT_NAME IMAGE_PREFIX IMAGE_TAG WEB_PORT
 export COMPOSE_FILE=compose.yaml:compose.stage.yaml
 
+# Outside the deployment files, so deploying never touches the tasks.
+export TASKS_DIR="${TASKS_DIR:-/srv/$COMPOSE_PROJECT_NAME/tasks}"
+mkdir -p "$TASKS_DIR"
+
 cd "$(dirname "$0")"
 
 # Keep the short-lived token out of the VM's shared Docker config.

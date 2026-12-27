@@ -9,7 +9,6 @@ from typing import Any
 import pytest
 
 from app import task_file
-from app.samples import load_tasks
 from app.task_file import TaskFileError, read_media, read_task, write_task
 from app.task_tool import main, schema
 from app.tasks import FORMAT_VERSION, Task
@@ -155,14 +154,6 @@ def test_rejects_other_files(tmp_path: Path) -> None:
 
     with pytest.raises(TaskFileError, match="not a readable zip"):
         read_task(file)
-
-
-def test_rejects_two_tasks_with_one_id(tmp_path: Path) -> None:
-    file = make_zip(tmp_path)
-    file.with_name("other.zip").write_bytes(file.read_bytes())
-
-    with pytest.raises(TaskFileError, match="another task has the id 't'"):
-        load_tasks(tmp_path)
 
 
 def test_modified_changes_only_with_the_content(tmp_path: Path) -> None:

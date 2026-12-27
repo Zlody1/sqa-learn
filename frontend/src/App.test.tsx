@@ -78,6 +78,13 @@ test("shows the task from the address", async () => {
   expect(screen.getByText("Read this.")).toBeTruthy();
 });
 
+test("says when there are no tasks", async () => {
+  stubApi({ "/api/tasks": Response.json([]) });
+  render(<App />);
+
+  expect(await screen.findByText("There are no tasks yet.")).toBeTruthy();
+});
+
 test("shows an error when the task list fails to load", async () => {
   stubApi({});
   render(<App />);
