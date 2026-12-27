@@ -755,11 +755,34 @@
       "title": "Question Number"
     },
     "source": {
-      "maxLength": 500,
-      "minLength": 1,
-      "pattern": "\\S",
-      "title": "Source",
-      "type": "string"
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source"
+    },
+    "author": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Author"
     },
     "modified": {
       "format": "date-time",
@@ -838,7 +861,6 @@
     "level",
     "format_version",
     "topics",
-    "source",
     "modified",
     "question",
     "answers"

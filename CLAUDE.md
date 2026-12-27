@@ -84,7 +84,9 @@ Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Deskt
 - Users will have accounts, using OAuth 2 with several common providers and no passwords.
 - Terraform will be added later.
 - A task is one internal zip file, `task.json` plus its media, read only by the backend (issue #8).
-  Task files won't be kept in this repo; the samples are here only during development.
+  The 11 samples stay in this repo; other task files won't be kept here.
+- Tasks can come from past papers or be written by others, such as teachers, so paper details are
+  optional and a task can have an author.
 - Accepted answers aren't secret: we don't certify anyone.
 - Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
 

@@ -309,9 +309,21 @@ def test_parts_have_their_own_answers_and_marks() -> None:
     assert task.answer_types == {"text", "number"}
 
 
+def test_teacher_task_needs_no_paper_details_or_source() -> None:
+    task = make_task(source=None, author="A Teacher")
+
+    assert task.author == "A Teacher"
+    assert (task.source, task.year, task.paper, task.question_number) == (None,) * 4
+    assert make_task(source=None).author is None
+
+
 @pytest.mark.parametrize(
     "changes",
     [
+        {"source": None, "year": 2025},
+        {"source": None, "paper": "Paper 1"},
+        {"source": None, "question_number": "7"},
+        {"author": " "},
         {"question": [{"type": "text", "text": "No marks"}]},
         {"question": [ASKED, ASKED], "answers": [ANSWER, ANSWER]},
         {"question": [part("a"), part("a")], "answers": [ANSWER | {"part": "a"}] * 2},

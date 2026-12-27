@@ -300,7 +300,11 @@ class Task(TaskSummary):
     question_number: Annotated[str, Field(pattern=r"^[0-9A-Za-z()]{1,20}$")] | None = (
         None
     )
-    source: Annotated[str, Field(min_length=1, max_length=500, pattern=r"\S")]
+    source: (
+        Annotated[str, Field(min_length=1, max_length=500, pattern=r"\S")] | None
+    ) = None
+    # Who wrote the task, such as a teacher; a name to show, never contact details.
+    author: Name | None = None
     modified: UtcTime
     question: Annotated[list[Block], Field(min_length=1, max_length=200)]
     answers: Annotated[list[Answer], Field(min_length=1, max_length=50)]
@@ -310,6 +314,13 @@ class Task(TaskSummary):
     def check_topics(self) -> Self:
         if len(set(self.topics)) != len(self.topics):
             raise ValueError("topics must all be different")
+        return self
+
+    @model_validator(mode="after")
+    def check_source(self) -> Self:
+        from_paper = (self.year, self.paper, self.question_number) != (None, None, None)
+        if from_paper and self.source is None:
+            raise ValueError("a past paper task needs a source")
         return self
 
     @model_validator(mode="after")

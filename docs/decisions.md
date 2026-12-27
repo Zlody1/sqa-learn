@@ -27,6 +27,7 @@ don't need an entry.
 | [16](#16-closing-a-ticket-pulls-the-next-one-up) | Closing a ticket pulls the next one up | 2026-12-26 |
 | [17](#17-a-task-is-one-zip-file-and-its-answers-arent-secret) | A task is one zip file, and its answers aren't secret | 2026-12-26 |
 | [18](#18-the-task-format-stores-each-fact-once) | The task format stores each fact once | 2026-12-27 |
+| [19](#19-the-sample-tasks-stay-in-the-repo) | The sample tasks stay in the repo | 2026-12-27 |
 
 Not decided yet: [open questions](#open-questions).
 
@@ -233,6 +234,8 @@ split across both and nothing checked that they matched.
 
 **Turned down:** a folder for each task, to see changes in Git. The files won't live in Git.
 
+**Partly replaced by:** [19](#19-the-sample-tasks-stay-in-the-repo), which keeps the samples here.
+
 **Remember:** the zip is internal. Learners and teachers never see it; the API serves the question and
 its media.
 
@@ -250,6 +253,16 @@ as it reads them.
 
 **Remember:** the backend rejects anything it doesn't know, but the page shows a fallback, because a
 learner can have an old page open during a deployment.
+
+## 19. The sample tasks stay in the repo
+
+**Choice:** the 11 original samples stay in `backend/app/sample_tasks` and are deployed inside the
+backend image. This changes the part of 17 that kept them only during development.
+
+**Why:** they are our own work, so they can be public, and the tests need tasks to check.
+
+**Remember:** this is only for the samples. Where other tasks live is still open
+([#12](https://github.com/Zlody1/sqa-learn/issues/12)).
 
 ## Open questions
 

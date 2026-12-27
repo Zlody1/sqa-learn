@@ -60,10 +60,11 @@ lowercase letters, digits and single hyphens, such as `pond-bridge`.
 | `subject` | text, up to 100 | yes | The official subject name, always spelled the same, such as `Mathematics` |
 | `level` | string | yes | `National 3`, `National 4`, `National 5`, `Higher` or `Advanced Higher` |
 | `topics` | list of 1-20 texts, up to 100 each | yes | What it practises, such as `Trigonometry`. No repeats |
-| `year` | integer, 1900-2100 | no | Year of the past paper. Leave out for original tasks |
+| `year` | integer, 1900-2100 | no | Year of the past paper. Leave out for other tasks |
 | `paper` | text, up to 100 | no | Which paper that year, such as `Paper 1` |
 | `question_number` | string, up to 20 | no | Number in the paper, such as `7` or `12(b)`. Letters, digits and round brackets |
-| `source` | text, up to 500 | yes | Where the task comes from, with any acknowledgement it needs |
+| `source` | text, up to 500 | for past papers | Where the task comes from, with any acknowledgement it needs. Required with `year`, `paper` or `question_number` |
+| `author` | text, up to 100 | no | Who wrote the task, such as a teacher. A name that may be shown publicly, never an email address or other contact details |
 | `modified` | string | yes | When the content last changed, in UTC: `2026-12-26T14:30:00Z` |
 | `question` | list of 1-200 [blocks](#blocks) | yes | What the learner sees, in order |
 | `answers` | list of [answers](#answers) | yes | One for each question part, in the same order |
@@ -73,6 +74,9 @@ lowercase letters, digits and single hyphens, such as `pond-bridge`.
 
 Total marks, answer types and the list of media aren't stored. They are worked out from the blocks and
 answers, so they can't disagree with them.
+
+A task doesn't have to come from a past paper. One written by a teacher leaves out `year`, `paper` and
+`question_number`, and can have an `author`.
 
 ## Blocks
 
