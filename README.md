@@ -1,7 +1,8 @@
 # SQA Learn
 
 Practice for SQA exams: pick a subject, get tasks, have solutions checked and track results.
-So far it shows sample tasks on a whiteboard; answers can't be entered yet.
+So far it shows sample tasks on a whiteboard, with their answers and marking instructions on request;
+answers can't be entered yet.
 
 Unofficial project, not affiliated with or endorsed by Qualifications Scotland (formerly SQA).
 

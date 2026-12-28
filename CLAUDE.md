@@ -56,8 +56,10 @@ Done:
 - Task files (issue #8): a zip with `task.json` and its media, specified in `docs/task-format.md`. Models
   are in `backend/app/tasks.py`, zip reading and writing in `task_file.py`, and the command line tool
   (`assemble`, `check`, `schema`) in `task_tool.py`. 12 original samples are in
-  `sample_tasks/`; to change one, unpack it, edit it and assemble it again. The API doesn't
-  send answers or explanations yet (#5, #6).
+  `sample_tasks/`; to change one, unpack it, edit it and assemble it again. The API
+  doesn't send explanations yet (#6).
+- "Show answers" on the task page (issue #43) shows an answer's marking instructions
+  (`frontend/src/board/Answers.tsx`), from `GET /api/tasks/{id}/answers`. Entering answers is #5.
 - Answer types (issue #34): `number`, `text`, `points` and `choice`, each with all its marking instructions.
   The specification lists the planned types; until they exist, use `text`.
 - Tasks are read from the folder in `TASKS_DIR` (`backend/app/task_store.py`), without a restart when files

@@ -92,6 +92,21 @@ def test_returns_question_without_answers(task_id: str) -> None:
     }
 
 
+@pytest.mark.parametrize("task_id", SAMPLE_TASKS)
+def test_returns_answers_on_request(task_id: str) -> None:
+    response = client.get(f"/api/tasks/{task_id}/answers")
+
+    answers = SAMPLE_TASKS[task_id].task.answers
+    assert response.status_code == 200
+    assert response.json() == {
+        "answers": [answer.model_dump(mode="json") for answer in answers]
+    }
+
+
+def test_answers_of_an_unknown_task_are_not_found() -> None:
+    assert client.get("/api/tasks/missing/answers").status_code == 404
+
+
 def test_serves_media() -> None:
     response = client.get("/api/tasks/island-map/media/island-map.png")
 

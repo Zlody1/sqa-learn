@@ -11,6 +11,17 @@ afterEach(() => {
 
 const summary = { id: "a-task", title: "A task", subject: "Physics", level: "Higher" };
 
+const choice = {
+  type: "choice",
+  part: null,
+  correct: ["B", "C"],
+  expected: [],
+  not_accepted: [],
+  cancelling: [],
+  common_responses: [],
+  marking_notes: [],
+};
+
 function stubApi(replies: Record<string, Response>) {
   const fetchMock = vi.fn((path: string) =>
     Promise.resolve(replies[path]?.clone() ?? new Response(null, { status: 404 })),
@@ -76,6 +87,28 @@ test("shows the task from the address", async () => {
   expect(await screen.findByRole("heading", { name: "A task" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "All tasks" }).getAttribute("href")).toBe("/");
   expect(screen.getByText("Read this.")).toBeTruthy();
+});
+
+test("asks for the answers only when the learner does, and can try again", async () => {
+  window.history.replaceState(null, "", "/tasks/a-task");
+  const replies: Record<string, Response> = {
+    "/api/tasks/a-task": Response.json({ ...summary, blocks: [] }),
+  };
+  const fetchMock = stubApi(replies);
+  render(<App />);
+
+  const button = await screen.findByRole("button", { name: "Show answers" });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(button);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/could not be loaded/);
+
+  replies["/api/tasks/a-task/answers"] = Response.json({ answers: [choice] });
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("B and C")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Hide answers" }));
+  expect(screen.queryByText("B and C")).toBeNull();
 });
 
 test("says when there are no tasks", async () => {

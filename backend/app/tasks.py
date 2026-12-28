@@ -457,6 +457,12 @@ class TaskQuestion(TaskSummary):
     blocks: list[Block]
 
 
+class TaskAnswers(Model):
+    """What a learner gets when they ask for the answers, in the order of the parts."""
+
+    answers: list[Answer]
+
+
 FORMAT_VERSION = 1
 
 

@@ -56,7 +56,8 @@ sequenceDiagram
 
 A task is a zip file with a `task.json` and its media, specified in [task-format.md](task-format.md).
 `backend/app/tasks.py` defines the content and `backend/app/task_file.py` reads and writes the zip. The
-API sends only the question; answers and the explanation stay in the backend for now.
+API sends only the question. The page asks for the answers when the learner presses "Show answers"; the
+explanation stays in the backend for now.
 
 Task files are in a folder outside the containers, which Compose mounts at `/tasks`. For each request,
 the backend (`task_store.py`) checks which files changed and reads only those, so adding, replacing or
@@ -82,7 +83,8 @@ Diagram coordinates start at the bottom left with y pointing up, as in maths. SV
 
 To add a block type: add the model in `tasks.py`, the type in `tasks.ts`, a case in
 `BlockView` in `Board.tsx`, a sample task that uses it, and tests on both sides. For a shape, the case
-goes in `Drawing` in `Diagram.tsx`, with its name in `KNOWN_SHAPES`. Then update the specification.
+goes in `Drawing` in `Diagram.tsx`, with its name in `KNOWN_SHAPES`. An answer type needs a case in
+`RightAnswer` in `Answers.tsx`. Then update the specification.
 
 ## API
 
@@ -90,6 +92,7 @@ goes in `Drawing` in `Diagram.tsx`, with its name in `KNOWN_SHAPES`. Then update
 |---|---|
 | `GET /api/tasks` | Title, subject and level of every task, without blocks |
 | `GET /api/tasks/{id}` | One task's question, without answers or explanation, or 404 |
+| `GET /api/tasks/{id}/answers` | The task's answers with all their marking instructions, or 404 |
 | `GET /api/tasks/{id}/media/{path}` | A media file from the task's zip, or 404. Browsers ask each time whether their copy is still right |
 | `GET /api/health` | `{"status": "ok"}`, used by the container health check |
 | `POST /api/echo` | The same message; used to check that the frontend reaches the backend |
