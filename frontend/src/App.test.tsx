@@ -6,10 +6,20 @@ import { App } from "./App";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState(null, "", "/");
 });
 
-const summary = { id: "a-task", title: "A task", subject: "Physics", level: "Higher" };
+const summary = {
+  id: "a-task",
+  title: "A task",
+  subject: "Physics",
+  level: "Higher",
+  topics: [],
+  year: null,
+  paper: null,
+  question_number: null,
+};
 
 const choice = {
   type: "choice",
@@ -38,6 +48,7 @@ function send(message: string) {
 }
 
 test("shows the API reply", async () => {
+  window.history.replaceState(null, "", "/api-check");
   const fetchMock = stubApi({ "/api/echo": Response.json({ message: "hello" }) });
   render(<App />);
 
@@ -51,31 +62,13 @@ test("shows the API reply", async () => {
 });
 
 test("shows an error when the API fails", async () => {
+  window.history.replaceState(null, "", "/api-check");
   stubApi({ "/api/echo": new Response(null, { status: 502 }) });
   render(<App />);
 
   send("hello");
 
   expect(await screen.findByText(/Could not reach the API/)).toBeTruthy();
-});
-
-test("links to each task grouped by subject", async () => {
-  const second = {
-    id: "other-task",
-    title: "Other task",
-    subject: "Mathematics",
-    level: "National 5",
-  };
-  stubApi({ "/api/tasks": Response.json([summary, second]) });
-  render(<App />);
-
-  const link = await screen.findByRole("link", { name: /A task/ });
-  expect(link.getAttribute("href")).toBe("/tasks/a-task");
-  expect(screen.getByRole("link", { name: /Other task/ }).getAttribute("href")).toBe(
-    "/tasks/other-task",
-  );
-  expect(screen.getByRole("heading", { name: "Physics" })).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Mathematics" })).toBeTruthy();
 });
 
 test("shows the task from the address", async () => {
@@ -85,8 +78,41 @@ test("shows the task from the address", async () => {
   render(<App />);
 
   expect(await screen.findByRole("heading", { name: "A task" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "All tasks" }).getAttribute("href")).toBe("/");
+  expect(screen.getByRole("link", { name: "Subjects" }).getAttribute("href")).toBe("/");
+  expect(screen.getByRole("link", { name: "Physics" }).getAttribute("href")).toBe(
+    "/subjects/physics?level=higher",
+  );
   expect(screen.getByText("Read this.")).toBeTruthy();
+});
+
+function comeFrom(referrer: string) {
+  vi.spyOn(document, "referrer", "get").mockReturnValue(referrer);
+}
+
+test.each([
+  ["", "/subjects/physics?level=higher"],
+  ["https://example.com/subjects/physics", "/subjects/physics?level=higher"],
+  [
+    `${window.location.origin}/subjects/physics?topic=Waves`,
+    `${window.location.origin}/subjects/physics?topic=Waves`,
+  ],
+])("Back after coming from '%s' leads to %s", async (referrer, target) => {
+  comeFrom(referrer);
+  window.history.replaceState(null, "", "/tasks/a-task");
+  stubApi({ "/api/tasks/a-task": Response.json({ ...summary, blocks: [] }) });
+  render(<App />);
+  await screen.findByRole("heading", { name: "A task" });
+
+  expect(screen.getByRole("link", { name: "Back" }).getAttribute("href")).toBe(target);
+});
+
+test("Back works for a task that can't be loaded", async () => {
+  window.history.replaceState(null, "", "/tasks/missing");
+  stubApi({});
+  render(<App />);
+  await screen.findByRole("alert");
+
+  expect(screen.getByRole("link", { name: "Back" }).getAttribute("href")).toBe("/");
 });
 
 test("asks for the answers only when the learner does, and can try again", async () => {
@@ -109,20 +135,6 @@ test("asks for the answers only when the learner does, and can try again", async
 
   fireEvent.click(screen.getByRole("button", { name: "Hide answers" }));
   expect(screen.queryByText("B and C")).toBeNull();
-});
-
-test("says when there are no tasks", async () => {
-  stubApi({ "/api/tasks": Response.json([]) });
-  render(<App />);
-
-  expect(await screen.findByText("There are no tasks yet.")).toBeTruthy();
-});
-
-test("shows an error when the task list fails to load", async () => {
-  stubApi({});
-  render(<App />);
-
-  expect(await screen.findByText(/Tasks could not be loaded/)).toBeTruthy();
 });
 
 test("shows an error for an unknown task", async () => {

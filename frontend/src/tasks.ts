@@ -62,6 +62,14 @@ export interface TaskSummary {
   level: string;
 }
 
+/** A task in the list, with its topics and the past paper it is from, if any. */
+export interface TaskListItem extends TaskSummary {
+  topics: string[];
+  year: number | null;
+  paper: string | null;
+  question_number: string | null;
+}
+
 export interface Task extends TaskSummary {
   blocks: Block[];
 }

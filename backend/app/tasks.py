@@ -451,6 +451,15 @@ class TaskSummary(Model):
     level: Level
 
 
+class TaskListItem(TaskSummary):
+    """A task in the list, with its topics and the past paper it is from, if any."""
+
+    topics: list[str]
+    year: int | None
+    paper: str | None
+    question_number: str | None
+
+
 class TaskQuestion(TaskSummary):
     """What a learner gets: the question without its answers and explanation."""
 

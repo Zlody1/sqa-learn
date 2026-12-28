@@ -86,11 +86,28 @@ To add a block type: add the model in `tasks.py`, the type in `tasks.ts`, a case
 goes in `Drawing` in `Diagram.tsx`, with its name in `KNOWN_SHAPES`. An answer type needs a case in
 `RightAnswer` in `Answers.tsx`. Then update the specification.
 
+## Pages
+
+| Address | Shows |
+|---|---|
+| `/` | Every subject |
+| `/subjects/{subject}` | The subject's past papers, with a choice of level and a topic search |
+| `/tasks/{id}` | A task on the board |
+| `/api-check` | A form that calls `/api/echo`, for checking by hand; nothing links to it |
+
+A subject page takes `?level=higher` and so on, and keeps the topic search in `?topic=`. Without a level it
+shows National 5, or a level that has past papers. The menu leaves out tasks that aren't from a past paper,
+such as the samples; their own addresses still work. Subjects and levels in addresses are lowercase with hyphens
+(`slug` in `papers.ts`). Every link loads a new page; there is no router library.
+
+The site has one dark design, whatever the device's setting. Its colours are variables at the top of
+`menu.css` and `board/board.css`; pictures get a light frame, because they are made for a light page.
+
 ## API
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/tasks` | Title, subject and level of every task, without blocks |
+| `GET /api/tasks` | Title, subject, level, topics and past paper of every task, without blocks |
 | `GET /api/tasks/{id}` | One task's question, without answers or explanation, or 404 |
 | `GET /api/tasks/{id}/answers` | The task's answers with all their marking instructions, or 404 |
 | `GET /api/tasks/{id}/media/{path}` | A media file from the task's zip, or 404. Browsers ask each time whether their copy is still right |
