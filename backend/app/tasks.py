@@ -7,7 +7,7 @@ sign as ``\\$``. Diagram coordinates start at the bottom left, with y pointing u
 
 import math
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
@@ -225,8 +225,43 @@ class ImageBlock(MediaBlock):
     height: Annotated[int, Field(ge=1, le=10_000)]
 
 
-Block = Annotated[
+ContentBlock = Annotated[
     TextBlock | FormulaBlock | DiagramBlock | ImageBlock, Field(discriminator="type")
+]
+
+
+def _has_marks(blocks: Iterable[ContentBlock]) -> bool:
+    return any(isinstance(b, TextBlock) and b.marks is not None for b in blocks)
+
+
+class Option(Model):
+    blocks: Annotated[list[ContentBlock], Field(min_length=1, max_length=10)]
+
+
+class ChoiceBlock(Model):
+    """The options of a multiple choice question, lettered A, B, C... in order."""
+
+    type: Literal["choice"]
+    # The question part it belongs to; left out when the question has only one part.
+    part: Slug | None = None
+    options: Annotated[list[Option], Field(min_length=2, max_length=10)]
+
+    @model_validator(mode="after")
+    def check_options(self) -> Self:
+        if any(_has_marks(option.blocks) for option in self.options):
+            raise ValueError("an option can't have marks")
+        return self
+
+    @property
+    def letters(self) -> str:
+        return OPTION_LETTERS[: len(self.options)]
+
+
+OPTION_LETTERS = "ABCDEFGHIJ"
+
+Block = Annotated[
+    TextBlock | FormulaBlock | DiagramBlock | ImageBlock | ChoiceBlock,
+    Field(discriminator="type"),
 ]
 
 
@@ -237,10 +272,85 @@ Note = Annotated[
 ]
 
 
+class CommonResponse(Model):
+    """What learners often write, and the marks it earns."""
+
+    response: Note
+    marks: Annotated[int, Field(ge=0, le=100)]
+    # What happens to each mark of the part, in order. A mark is followed through when
+    # it is earned by working correctly from an earlier mistake.
+    awarded: Annotated[
+        list[Literal["earned", "followed_through", "lost", "missing"]],
+        Field(max_length=100),
+    ] = []
+
+    @model_validator(mode="after")
+    def check_awarded(self) -> Self:
+        earned = [
+            mark for mark in self.awarded if mark in ("earned", "followed_through")
+        ]
+        if self.awarded and len(earned) != self.marks:
+            raise ValueError("awarded doesn't add up to marks")
+        return self
+
+
 class BaseAnswer(Model):
+    """Every answer holds all the marking instructions for its question part."""
+
     # The question part it belongs to; left out when the question has only one part.
     part: Slug | None = None
+    # A model answer to show, for example a drawing.
+    expected: Annotated[list[ContentBlock], Field(max_length=50)] = []
+    # Responses that earn nothing, but don't spoil a right answer next to them.
+    not_accepted: Annotated[list[Note], Field(max_length=50)] = []
+    # Statements that lose the marks even next to a right answer.
+    cancelling: Annotated[list[Note], Field(max_length=50)] = []
+    common_responses: Annotated[list[CommonResponse], Field(max_length=50)] = []
+    # Every instruction that has no field of its own.
     marking_notes: Annotated[list[Note], Field(max_length=50)] = []
+
+    @model_validator(mode="after")
+    def check_expected(self) -> Self:
+        if _has_marks(self.expected):
+            raise ValueError("an expected answer can't have marks")
+        return self
+
+    def check_marks(self, marks: int) -> None:
+        """Raise ValueError if the answer can't be right for a part with these marks."""
+        for common in self.common_responses:
+            if common.marks > marks:
+                raise ValueError(f"a common response earns more than {marks} marks")
+            if common.awarded and len(common.awarded) != marks:
+                raise ValueError(f"awarded needs one entry for each of {marks} marks")
+
+
+class Mark(Model):
+    # Why the mark is given, whatever way the learner writes it.
+    reason: Note
+    # What earns it in this task.
+    example: Note | None = None
+
+
+class Method(Model):
+    name: Name | None = None
+    # One entry for each mark, in order.
+    marks: Annotated[list[Mark], Field(min_length=1, max_length=100)]
+
+
+class WorkedAnswer(BaseAnswer):
+    """An answer whose working can earn marks."""
+
+    # Different ways to earn all the marks; a learner is marked on one of them.
+    methods: Annotated[list[Method], Field(max_length=10)] = []
+    # Marks for a right answer on its own; all of them when left out.
+    marks_without_working: Annotated[int, Field(ge=0, le=100)] | None = None
+
+    def check_marks(self, marks: int) -> None:
+        super().check_marks(marks)
+        if any(len(method.marks) != marks for method in self.methods):
+            raise ValueError(f"every method needs one entry for each of {marks} marks")
+        if (self.marks_without_working or 0) > marks:
+            raise ValueError(f"marks_without_working is over the part's {marks} marks")
 
 
 class AcceptedNumber(Model):
@@ -252,27 +362,86 @@ class AcceptedNumber(Model):
     )
 
 
-class NumberAnswer(BaseAnswer):
+class NumberAnswer(WorkedAnswer):
     type: Literal["number"]
     accepted: Annotated[list[AcceptedNumber], Field(min_length=1, max_length=50)]
+    # A unit that is given always has to be right; this says whether it can be left out.
+    unit_required: bool = False
+
+    @model_validator(mode="after")
+    def check_unit(self) -> Self:
+        if self.unit_required and any(number.unit is None for number in self.accepted):
+            raise ValueError("a required unit must be given for every accepted number")
+        return self
 
 
-class TextAnswer(BaseAnswer):
+class TextAnswer(WorkedAnswer):
     type: Literal["text"]
     accepted: Annotated[list[Note], Field(max_length=50)] = []
 
     @model_validator(mode="after")
     def check_markable(self) -> Self:
-        if not self.accepted and not self.marking_notes:
-            raise ValueError("a text answer needs accepted answers or marking notes")
+        if not (self.accepted or self.expected or self.methods or self.marking_notes):
+            raise ValueError(
+                "a text answer needs accepted or expected answers, methods or notes"
+            )
         return self
 
 
-Answer = Annotated[NumberAnswer | TextAnswer, Field(discriminator="type")]
+PointMarks = Annotated[int, Field(ge=0, le=100)]
+
+
+class Point(Model):
+    # Different ways to make the same point.
+    accepted: Annotated[list[Note], Field(min_length=1, max_length=20)]
+    marks: Annotated[int, Field(ge=1, le=100)] = 1
+    # What the point is about, such as words quoted from a passage. Any one is enough.
+    references: Annotated[list[Note], Field(max_length=20)] = []
+    # Marks for giving a reference, on top of the marks for the point.
+    reference_marks: PointMarks = 0
+
+    @model_validator(mode="after")
+    def check_references(self) -> Self:
+        if self.reference_marks and not self.references:
+            raise ValueError("reference_marks needs references")
+        return self
+
+
+class PointsAnswer(BaseAnswer):
+    """Any of the points earn marks, until the part has no marks left."""
+
+    type: Literal["points"]
+    points: Annotated[list[Point], Field(min_length=1, max_length=50)]
+
+    def check_marks(self, marks: int) -> None:
+        super().check_marks(marks)
+        if sum(point.marks + point.reference_marks for point in self.points) < marks:
+            raise ValueError(f"the points can't earn all {marks} marks")
+
+
+class ChoiceAnswer(BaseAnswer):
+    type: Literal["choice"]
+    # The learner has to choose all of these and nothing else.
+    correct: Annotated[
+        list[Annotated[str, Field(pattern=r"^[A-J]$")]],
+        Field(min_length=1, max_length=10),
+    ]
+
+    @model_validator(mode="after")
+    def check_correct(self) -> Self:
+        if len(set(self.correct)) != len(self.correct):
+            raise ValueError("correct options must all be different")
+        return self
+
+
+Answer = Annotated[
+    NumberAnswer | TextAnswer | PointsAnswer | ChoiceAnswer,
+    Field(discriminator="type"),
+]
 
 
 class Step(Model):
-    blocks: Annotated[list[Block], Field(min_length=1, max_length=50)]
+    blocks: Annotated[list[ContentBlock], Field(min_length=1, max_length=50)]
 
 
 class TaskSummary(Model):
@@ -337,12 +506,28 @@ class Task(TaskSummary):
         return self
 
     @model_validator(mode="after")
+    def check_marks(self) -> Self:
+        for answer, block in zip(self.answers, self._parts(), strict=True):
+            answer.check_marks(block.marks or 0)
+        return self
+
+    @model_validator(mode="after")
+    def check_choices(self) -> Self:
+        blocks = [block for block in self.question if isinstance(block, ChoiceBlock)]
+        answers = [
+            answer for answer in self.answers if isinstance(answer, ChoiceAnswer)
+        ]
+        letters = {block.part: block.letters for block in blocks}
+        if len(letters) != len(blocks) or letters.keys() != {a.part for a in answers}:
+            raise ValueError("each choice answer needs one choice block, and no others")
+        for answer in answers:
+            if not set(answer.correct) <= set(letters[answer.part]):
+                raise ValueError("a correct option isn't in the choice block")
+        return self
+
+    @model_validator(mode="after")
     def check_explanation(self) -> Self:
-        if any(
-            isinstance(block, TextBlock) and block.marks is not None
-            for step in self.explanation
-            for block in step.blocks
-        ):
+        if any(_has_marks(step.blocks) for step in self.explanation):
             raise ValueError("an explanation can't have marks")
         return self
 
@@ -364,8 +549,16 @@ class Task(TaskSummary):
     @property
     def media(self) -> set[str]:
         steps = (block for step in self.explanation for block in step.blocks)
+        expected = (block for answer in self.answers for block in answer.expected)
+        options = (
+            block
+            for choice in self.question
+            if isinstance(choice, ChoiceBlock)
+            for option in choice.options
+            for block in option.blocks
+        )
         return {
             block.path
-            for block in (*self.question, *steps)
+            for block in (*self.question, *options, *expected, *steps)
             if isinstance(block, MediaBlock)
         }

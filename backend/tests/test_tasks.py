@@ -67,14 +67,14 @@ def test_lists_tasks_without_blocks() -> None:
     response = client.get("/api/tasks")
 
     assert response.status_code == 200
-    assert len(response.json()) == 11
+    assert len(response.json()) == 12
     assert response.json()[0] == {
         "id": "triangular-garden",
         "title": "A triangular garden",
         "subject": "Mathematics",
         "level": "National 5",
     }
-    assert response.json()[-1]["id"] == "storage-tower"
+    assert response.json()[-1]["id"] == "kettle-test"
 
 
 @pytest.mark.parametrize("task_id", SAMPLE_TASKS)
@@ -135,16 +135,22 @@ def test_samples_cover_every_block_type() -> None:
         block.type for stored in SAMPLE_TASKS.values() for block in stored.task.question
     }
 
-    assert types == {"text", "formula", "diagram", "image"}
+    assert types == {"text", "formula", "diagram", "image", "choice"}
+
+
+def test_samples_cover_every_answer_type() -> None:
+    types = {kind for s in SAMPLE_TASKS.values() for kind in s.task.answer_types}
+
+    assert types == {"number", "text", "points", "choice"}
 
 
 def test_every_sample_is_valid_and_ordered() -> None:
-    assert len(SAMPLE_TASKS) == len(list(SAMPLES_FOLDER.glob("*.zip"))) == 11
+    assert len(SAMPLE_TASKS) == len(list(SAMPLES_FOLDER.glob("*.zip"))) == 12
     assert list(SAMPLE_TASKS)[:3] == ["triangular-garden", "island-map", "pond-bridge"]
     assert list(SAMPLE_TASKS)[-3:] == [
-        "basketball-volume",
         "lantern-roof",
         "storage-tower",
+        "kettle-test",
     ]
 
 
@@ -364,3 +370,152 @@ def test_teacher_task_needs_no_paper_details_or_source() -> None:
 def test_rejects_invalid_tasks(changes: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         make_task(**changes)
+
+
+def options(*texts: str, **changes: Any) -> dict[str, Any]:  # noqa: ANN401
+    blocks = [{"blocks": [{"type": "text", "text": text}]} for text in texts]
+    return {"type": "choice", "options": blocks} | changes
+
+
+def number(**changes: Any) -> dict[str, Any]:  # noqa: ANN401
+    return {"type": "number", "accepted": [{"value": 5, "unit": "m"}]} | changes
+
+
+def common(marks: int, *awarded: str) -> dict[str, Any]:
+    return {"response": "$x = 2$", "marks": marks, "awarded": list(awarded)}
+
+
+def points(*items: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "points", "points": list(items)}
+
+
+def method(*reasons: str) -> dict[str, Any]:
+    return {"marks": [{"reason": reason} for reason in reasons]}
+
+
+CHOICE = {"type": "choice", "correct": ["B"]}
+QUOTED = {"accepted": ["It is fun"], "references": ["play"], "reference_marks": 1}
+
+
+@pytest.mark.parametrize(
+    ("marks", "answer"),
+    [
+        (2, number(unit_required=True, marks_without_working=0)),
+        (2, number(methods=[method("a", "b"), method("c", "d") | {"name": "Other"}])),
+        (2, number(marks_without_working=2)),
+        (2, {"type": "text", "methods": [method("a", "b")]}),
+        (1, ANSWER | {"not_accepted": ["Magic"], "cancelling": ["Never"]}),
+        (1, {"type": "text", "expected": [diagram(POINT)]}),
+        (3, number(common_responses=[common(2, "lost", "followed_through", "earned")])),
+        (3, number(common_responses=[common(0)])),
+        (2, points({"accepted": ["a", "b"]}, {"accepted": ["c"]}, {"accepted": ["d"]})),
+        (2, points({"accepted": ["a"], "marks": 2})),
+        (4, points(QUOTED, QUOTED, QUOTED)),
+    ],
+    ids=lambda value: str(value)[:80],
+)
+def test_accepts_answers(marks: int, answer: dict[str, Any]) -> None:
+    task = make_task(question=[ASKED | {"marks": marks}], answers=[answer])
+
+    assert task.answer_types == {answer["type"]}
+
+
+@pytest.mark.parametrize(
+    ("marks", "answer"),
+    [
+        (1, {"type": "number", "accepted": [{"value": 5}], "unit_required": True}),
+        (2, number(marks_without_working=3)),
+        (2, number(marks_without_working=-1)),
+        (2, number(methods=[method("a", "b"), method("c")])),
+        (1, number(methods=[method()])),
+        (1, {"type": "text", "not_accepted": ["x"]}),
+        (1, ANSWER | {"expected": [ASKED]}),
+        (1, ANSWER | {"common_responses": [common(2)]}),
+        (2, number(common_responses=[common(1, "earned")])),
+        (2, number(common_responses=[common(2, "earned", "missing")])),
+        (2, number(common_responses=[common(1, "earned", "half")])),
+        (
+            2,
+            points({"accepted": ["a"], "marks": 2}) | {"common_responses": [common(3)]},
+        ),
+        (1, points()),
+        (3, points({"accepted": ["a"]}, {"accepted": ["b"]})),
+        (1, points({"accepted": []})),
+        (1, points({"accepted": ["a"], "marks": 0})),
+        (1, points({"accepted": ["a"], "reference_marks": 1})),
+    ],
+    ids=lambda value: str(value)[:80],
+)
+def test_rejects_invalid_answers(marks: int, answer: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        make_task(question=[ASKED | {"marks": marks}], answers=[answer])
+
+
+def test_choice_options_can_show_media() -> None:
+    block = options("One", "Two")
+    block["options"][1]["blocks"].append(image())
+    task = make_task(question=[ASKED, block], answers=[CHOICE])
+
+    assert task.media == {"maps/island.png"}
+
+
+def test_media_of_the_expected_answer_is_listed() -> None:
+    task = make_task(answers=[ANSWER | {"expected": [image(path="answer.png")]}])
+
+    assert task.media == {"answer.png"}
+
+
+def test_each_part_can_have_its_own_choices() -> None:
+    task = make_task(
+        question=[
+            part("a"),
+            options("1", "2", part="a"),
+            part("b"),
+            options("1", "2", "3", part="b"),
+        ],
+        answers=[
+            CHOICE | {"part": "a"},
+            CHOICE | {"part": "b", "correct": ["A", "C"]},
+        ],
+    )
+
+    assert task.answer_types == {"choice"}
+
+
+@pytest.mark.parametrize(
+    ("blocks", "answer"),
+    [
+        ([], CHOICE),
+        ([options("1", "2")], ANSWER),
+        ([options("1", "2"), options("1", "2")], CHOICE),
+        ([options("1", "2", part="a")], CHOICE),
+        ([options("1")], CHOICE),
+        ([options("1", "2")], CHOICE | {"correct": ["C"]}),
+        ([options("1", "2")], CHOICE | {"correct": []}),
+        ([options("1", "2")], CHOICE | {"correct": ["b"]}),
+        ([options("1", "2")], CHOICE | {"correct": ["B", "B"]}),
+        ([{"type": "choice", "options": [{"blocks": [ASKED]}] * 2}], CHOICE),
+        (
+            [{"type": "choice", "options": [{"blocks": [options("1", "2")]}] * 2}],
+            CHOICE,
+        ),
+    ],
+    ids=[
+        "no options",
+        "options without a choice answer",
+        "two choice blocks",
+        "options of another part",
+        "one option",
+        "unknown option",
+        "nothing correct",
+        "lowercase",
+        "repeated",
+        "option with marks",
+        "nested choice",
+    ],
+)
+def test_rejects_invalid_choices(
+    blocks: list[dict[str, Any]], answer: dict[str, Any]
+) -> None:
+    with pytest.raises(ValidationError):
+        make_task(question=[ASKED, *blocks], answers=[answer])

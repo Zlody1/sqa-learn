@@ -50,6 +50,18 @@ function BlockView({ taskId, block }: { taskId: string; block: Block }) {
       );
     case "image":
       return <Picture taskId={taskId} block={block} />;
+    case "choice":
+      return (
+        <ol className="choice">
+          {block.options.map((option, index) => (
+            <li key={index}>
+              {option.blocks.map((content, position) => (
+                <BlockView key={position} taskId={taskId} block={content} />
+              ))}
+            </li>
+          ))}
+        </ol>
+      );
     default:
       // Never reached by the types above, so forgetting one is a type error.
       return <UnknownBlock block={block satisfies never} />;

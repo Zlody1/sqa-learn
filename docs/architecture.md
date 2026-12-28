@@ -60,7 +60,7 @@ API sends only the question; answers and the explanation stay in the backend for
 
 Task files are in a folder outside the containers, which Compose mounts at `/tasks`. For each request,
 the backend (`task_store.py`) checks which files changed and reads only those, so adding, replacing or
-removing a file needs no restart. The 11 samples in `sample_tasks/` are what development and the tests
+removing a file needs no restart. The 12 samples in `sample_tasks/` are what development and the tests
 use; they aren't in the image.
 
 A question is a list of typed blocks. `frontend/src/tasks.ts` repeats the backend's types by hand, so
@@ -72,6 +72,7 @@ A question is a list of typed blocks. `frontend/src/tasks.ts` repeats the backen
 | Formula | LaTeX | KaTeX; scrolls inside its own block | Shows the LaTeX source |
 | Diagram | Shapes with coordinates, and a description | SVG, with labels as HTML on top | Rejected by the backend |
 | Image | Path, description and size | `<img>` from the API | Shows the description |
+| Choice | Options made of the blocks above | List lettered A, B, C; can't be selected yet | Each option as above |
 
 A block or shape type that the page doesn't know, because the page is older than the task, is replaced
 by a message and the block's description.
