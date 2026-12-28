@@ -102,6 +102,22 @@ test("uses unique arrow marker ids across diagrams", () => {
   expect(new Set(markers.map((marker) => marker.id)).size).toBe(2);
 });
 
+test("shows multiple choice options as a lettered list, with any content", () => {
+  const container = show({
+    type: "choice",
+    part: null,
+    options: [
+      { blocks: [{ type: "text", text: "About $5$ N", marks: null, part: null }] },
+      { blocks: [{ type: "image", path: "b.png", description: "A graph", width: 8, height: 6 }] },
+    ],
+  });
+
+  expect(container.querySelectorAll("ol.choice > li")).toHaveLength(2);
+  expect(container.querySelector("li .katex")).toBeTruthy();
+  const image = screen.getByRole("img", { name: "A graph" });
+  expect(image.getAttribute("src")).toBe("/api/tasks/t/media/b.png");
+});
+
 test("shows a fallback for a block type it doesn't know, and the rest of the task", () => {
   show(
     { type: "audio", path: "bird.mp3", description: "A bird singing" } as unknown as Block,

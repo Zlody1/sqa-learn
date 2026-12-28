@@ -44,7 +44,16 @@ export interface ImageBlock {
   height: number;
 }
 
-export type Block = TextBlock | FormulaBlock | DiagramBlock | ImageBlock;
+export type ContentBlock = TextBlock | FormulaBlock | DiagramBlock | ImageBlock;
+
+/** Multiple choice options, lettered A, B, C... in order. */
+export interface ChoiceBlock {
+  type: "choice";
+  part: string | null;
+  options: { blocks: ContentBlock[] }[];
+}
+
+export type Block = ContentBlock | ChoiceBlock;
 
 export interface TaskSummary {
   id: string;

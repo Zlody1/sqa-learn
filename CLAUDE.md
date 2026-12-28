@@ -55,9 +55,11 @@ Done:
   the switch between them are in #30 (replace the colour variables in `board.css`).
 - Task files (issue #8): a zip with `task.json` and its media, specified in `docs/task-format.md`. Models
   are in `backend/app/tasks.py`, zip reading and writing in `task_file.py`, and the command line tool
-  (`assemble`, `check`, `schema`) in `task_tool.py`. 11 original samples are in
+  (`assemble`, `check`, `schema`) in `task_tool.py`. 12 original samples are in
   `sample_tasks/`; to change one, unpack it, edit it and assemble it again. The API doesn't
   send answers or explanations yet (#5, #6).
+- Answer types (issue #34): `number`, `text`, `points` and `choice`, each with all its marking instructions.
+  The specification lists the planned types; until they exist, use `text`.
 - Tasks are read from the folder in `TASKS_DIR` (`backend/app/task_store.py`), without a restart when files
   change. Local default: `sample_tasks/`. Stage: `/srv/sqa-stage/tasks`, mounted into the backend; it
   starts empty (README, "Tasks on the server").
@@ -87,11 +89,12 @@ Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Deskt
 - Users will have accounts, using OAuth 2 with several common providers and no passwords.
 - Terraform will be added later.
 - A task is one internal zip file, `task.json` plus its media, read only by the backend (issue #8).
-  The 11 samples stay in this repo; other task files won't be kept here.
+  The 12 samples stay in this repo; other task files won't be kept here.
 - Tasks are in a folder on the server that is mounted into the container, not in the image.
 - Tasks can come from past papers or be written by others, such as teachers, so paper details are
   optional and a task can have an author.
 - Accepted answers aren't secret: we don't certify anyone.
+- An answer holds all the marking instructions for its question part.
 - Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
 
 ## Assumptions to confirm

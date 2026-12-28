@@ -77,6 +77,25 @@
   font-weight: 600;
 }
 
+.board-page .choice {
+  margin: 1.25rem 0;
+  padding-left: 2rem;
+  list-style: upper-alpha;
+}
+
+.board-page .choice li {
+  padding-left: 0.5rem;
+}
+
+.board-page .choice li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.board-page .choice .text-block {
+  margin: 0.5rem 0;
+}
+
 .board-page .formula {
   position: relative;
   max-width: 100%;

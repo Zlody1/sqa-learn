@@ -90,6 +90,162 @@
       "title": "ArcShape",
       "type": "object"
     },
+    "ChoiceAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part"
+        },
+        "expected": {
+          "default": [],
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "diagram": "#/$defs/DiagramBlock",
+                "formula": "#/$defs/FormulaBlock",
+                "image": "#/$defs/ImageBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/FormulaBlock"
+              },
+              {
+                "$ref": "#/$defs/DiagramBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              }
+            ]
+          },
+          "maxItems": 50,
+          "title": "Expected",
+          "type": "array"
+        },
+        "not_accepted": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Not Accepted",
+          "type": "array"
+        },
+        "cancelling": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Cancelling",
+          "type": "array"
+        },
+        "common_responses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CommonResponse"
+          },
+          "maxItems": 50,
+          "title": "Common Responses",
+          "type": "array"
+        },
+        "marking_notes": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Marking Notes",
+          "type": "array"
+        },
+        "type": {
+          "const": "choice",
+          "title": "Type",
+          "type": "string"
+        },
+        "correct": {
+          "items": {
+            "pattern": "^[A-J]$",
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Correct",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "correct"
+      ],
+      "title": "ChoiceAnswer",
+      "type": "object"
+    },
+    "ChoiceBlock": {
+      "additionalProperties": false,
+      "description": "The options of a multiple choice question, lettered A, B, C... in order.",
+      "properties": {
+        "type": {
+          "const": "choice",
+          "title": "Type",
+          "type": "string"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "maxItems": 10,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "options"
+      ],
+      "title": "ChoiceBlock",
+      "type": "object"
+    },
     "CircleShape": {
       "additionalProperties": false,
       "properties": {
@@ -129,6 +285,46 @@
         "radius"
       ],
       "title": "CircleShape",
+      "type": "object"
+    },
+    "CommonResponse": {
+      "additionalProperties": false,
+      "description": "What learners often write, and the marks it earns.",
+      "properties": {
+        "response": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Response",
+          "type": "string"
+        },
+        "marks": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Marks",
+          "type": "integer"
+        },
+        "awarded": {
+          "default": [],
+          "items": {
+            "enum": [
+              "earned",
+              "followed_through",
+              "lost",
+              "missing"
+            ],
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Awarded",
+          "type": "array"
+        }
+      },
+      "required": [
+        "response",
+        "marks"
+      ],
+      "title": "CommonResponse",
       "type": "object"
     },
     "DiagramBlock": {
@@ -392,6 +588,72 @@
       "title": "LineShape",
       "type": "object"
     },
+    "Mark": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "example": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Example"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "Mark",
+      "type": "object"
+    },
+    "Method": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "marks": {
+          "items": {
+            "$ref": "#/$defs/Mark"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Marks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "marks"
+      ],
+      "title": "Method",
+      "type": "object"
+    },
     "NumberAnswer": {
       "additionalProperties": false,
       "properties": {
@@ -409,6 +671,70 @@
           "default": null,
           "title": "Part"
         },
+        "expected": {
+          "default": [],
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "diagram": "#/$defs/DiagramBlock",
+                "formula": "#/$defs/FormulaBlock",
+                "image": "#/$defs/ImageBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/FormulaBlock"
+              },
+              {
+                "$ref": "#/$defs/DiagramBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              }
+            ]
+          },
+          "maxItems": 50,
+          "title": "Expected",
+          "type": "array"
+        },
+        "not_accepted": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Not Accepted",
+          "type": "array"
+        },
+        "cancelling": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Cancelling",
+          "type": "array"
+        },
+        "common_responses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CommonResponse"
+          },
+          "maxItems": 50,
+          "title": "Common Responses",
+          "type": "array"
+        },
         "marking_notes": {
           "default": [],
           "items": {
@@ -420,6 +746,29 @@
           "maxItems": 50,
           "title": "Marking Notes",
           "type": "array"
+        },
+        "methods": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Method"
+          },
+          "maxItems": 10,
+          "title": "Methods",
+          "type": "array"
+        },
+        "marks_without_working": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marks Without Working"
         },
         "type": {
           "const": "number",
@@ -434,6 +783,11 @@
           "minItems": 1,
           "title": "Accepted",
           "type": "array"
+        },
+        "unit_required": {
+          "default": false,
+          "title": "Unit Required",
+          "type": "boolean"
         }
       },
       "required": [
@@ -441,6 +795,95 @@
         "accepted"
       ],
       "title": "NumberAnswer",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "diagram": "#/$defs/DiagramBlock",
+                "formula": "#/$defs/FormulaBlock",
+                "image": "#/$defs/ImageBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/FormulaBlock"
+              },
+              {
+                "$ref": "#/$defs/DiagramBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              }
+            ]
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Blocks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "blocks"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Accepted",
+          "type": "array"
+        },
+        "marks": {
+          "default": 1,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Marks",
+          "type": "integer"
+        },
+        "references": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "References",
+          "type": "array"
+        },
+        "reference_marks": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Reference Marks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accepted"
+      ],
+      "title": "Point",
       "type": "object"
     },
     "PointShape": {
@@ -475,6 +918,122 @@
         "at"
       ],
       "title": "PointShape",
+      "type": "object"
+    },
+    "PointsAnswer": {
+      "additionalProperties": false,
+      "description": "Any of the points earn marks, until the part has no marks left.",
+      "properties": {
+        "part": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part"
+        },
+        "expected": {
+          "default": [],
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "diagram": "#/$defs/DiagramBlock",
+                "formula": "#/$defs/FormulaBlock",
+                "image": "#/$defs/ImageBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/FormulaBlock"
+              },
+              {
+                "$ref": "#/$defs/DiagramBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              }
+            ]
+          },
+          "maxItems": 50,
+          "title": "Expected",
+          "type": "array"
+        },
+        "not_accepted": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Not Accepted",
+          "type": "array"
+        },
+        "cancelling": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Cancelling",
+          "type": "array"
+        },
+        "common_responses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CommonResponse"
+          },
+          "maxItems": 50,
+          "title": "Common Responses",
+          "type": "array"
+        },
+        "marking_notes": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Marking Notes",
+          "type": "array"
+        },
+        "type": {
+          "const": "points",
+          "title": "Type",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "points"
+      ],
+      "title": "PointsAnswer",
       "type": "object"
     },
     "PolygonShape": {
@@ -574,6 +1133,70 @@
           "default": null,
           "title": "Part"
         },
+        "expected": {
+          "default": [],
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "diagram": "#/$defs/DiagramBlock",
+                "formula": "#/$defs/FormulaBlock",
+                "image": "#/$defs/ImageBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/FormulaBlock"
+              },
+              {
+                "$ref": "#/$defs/DiagramBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              }
+            ]
+          },
+          "maxItems": 50,
+          "title": "Expected",
+          "type": "array"
+        },
+        "not_accepted": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Not Accepted",
+          "type": "array"
+        },
+        "cancelling": {
+          "default": [],
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Cancelling",
+          "type": "array"
+        },
+        "common_responses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CommonResponse"
+          },
+          "maxItems": 50,
+          "title": "Common Responses",
+          "type": "array"
+        },
         "marking_notes": {
           "default": [],
           "items": {
@@ -585,6 +1208,29 @@
           "maxItems": 50,
           "title": "Marking Notes",
           "type": "array"
+        },
+        "methods": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Method"
+          },
+          "maxItems": 10,
+          "title": "Methods",
+          "type": "array"
+        },
+        "marks_without_working": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marks Without Working"
         },
         "type": {
           "const": "text",
@@ -794,6 +1440,7 @@
       "items": {
         "discriminator": {
           "mapping": {
+            "choice": "#/$defs/ChoiceBlock",
             "diagram": "#/$defs/DiagramBlock",
             "formula": "#/$defs/FormulaBlock",
             "image": "#/$defs/ImageBlock",
@@ -813,6 +1460,9 @@
           },
           {
             "$ref": "#/$defs/ImageBlock"
+          },
+          {
+            "$ref": "#/$defs/ChoiceBlock"
           }
         ]
       },
@@ -825,7 +1475,9 @@
       "items": {
         "discriminator": {
           "mapping": {
+            "choice": "#/$defs/ChoiceAnswer",
             "number": "#/$defs/NumberAnswer",
+            "points": "#/$defs/PointsAnswer",
             "text": "#/$defs/TextAnswer"
           },
           "propertyName": "type"
@@ -836,6 +1488,12 @@
           },
           {
             "$ref": "#/$defs/TextAnswer"
+          },
+          {
+            "$ref": "#/$defs/PointsAnswer"
+          },
+          {
+            "$ref": "#/$defs/ChoiceAnswer"
           }
         ]
       },

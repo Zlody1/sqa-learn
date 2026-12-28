@@ -28,6 +28,7 @@ don't need an entry.
 | [17](#17-a-task-is-one-zip-file-and-its-answers-arent-secret) | A task is one zip file, and its answers aren't secret | 2026-12-26 |
 | [18](#18-the-task-format-stores-each-fact-once) | The task format stores each fact once | 2026-12-27 |
 | [19](#19-tasks-are-in-a-folder-on-the-server) | Tasks are in a folder on the server | 2026-12-27 |
+| [20](#20-an-answer-holds-all-its-marking-instructions) | An answer holds all its marking instructions | 2026-12-28 |
 
 Not decided yet: [open questions](#open-questions).
 
@@ -272,6 +273,20 @@ changes the part of 17 that kept them only during development.
 - Browsers must ask whether an image changed. When they could keep it for an hour, a corrected task
   showed its new text with the old image.
 - Replace files in the folder, never the folder itself: a running container keeps the old one.
+
+## 20. An answer holds all its marking instructions
+
+**Choice:** each answer in a task file stores everything the marking instructions say about its question
+part. What has no field of its own goes in `marking_notes`.
+([#34](https://github.com/Zlody1/sqa-learn/issues/34), [specification](task-format.md#answers))
+
+**Why:** in the papers analysed for [#15](https://github.com/Zlody1/sqa-learn/issues/15), the right answer
+alone often isn't enough to mark a solution. Many maths questions give nothing for it without working.
+
+**Turned down:** storing only accepted answers and a few notes, and adding every answer type at once. The
+types not added yet are stored as `text`, without losing instructions.
+
+**Remember:** the backend can't tell when an instruction is missing, so whoever makes the task checks.
 
 ## Open questions
 
