@@ -49,8 +49,7 @@ Done:
 - Successful health checks (`/api/health`) are left out of the backend log (`backend/app/access_log.py`).
 - Stage logs as files in `/var/log/sqa-stage`: containers → journal (`compose.stage.yaml`) → rsyslog →
   daily files kept 30 days (`deploy/logs`). Tested locally with a private rsyslog and logrotate.
-- Whiteboard for tasks (issue #2): `/tasks/<id>` shows typed blocks from `GET /api/tasks/{id}`, and
-  `/` groups all tasks by subject with direct links. Display is in
+- Task board (issue #2): `/tasks/<id>` shows typed blocks from `GET /api/tasks/{id}`, display is in
   `frontend/src/board`, Playwright E2E tests in `frontend/e2e/` and CI. The chalkboard and
   the switch between them are in #30 (replace the colour variables in `board.css`).
 - Task files (issue #8): a zip with `task.json` and its media, specified in `docs/task-format.md`. Models
@@ -58,6 +57,11 @@ Done:
   (`assemble`, `check`, `schema`) in `task_tool.py`. 12 original samples are in
   `sample_tasks/`; to change one, unpack it, edit it and assemble it again. The API
   doesn't send explanations yet (#6).
+- Menu (issue #46): `/` lists the subjects, and `/subjects/<subject>` has a level choice, a topic search and
+  the past papers (`frontend/src/MenuPage.tsx`). The echo form moved to `/api-check`.
+  Tasks that aren't from a past paper, such as the samples, aren't listed but open at `/tasks/<id>`.
+  The whole site has one dark design, chosen by the user from several; colours are variables at the top of
+  `menu.css` and `board.css`.
 - "Show answers" on the task page (issue #43) shows an answer's marking instructions
   (`frontend/src/board/Answers.tsx`), from `GET /api/tasks/{id}/answers`. Entering answers is #5.
 - Answer types (issue #34): `number`, `text`, `points` and `choice`, each with all its marking instructions.

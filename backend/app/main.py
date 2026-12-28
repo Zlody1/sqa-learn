@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from app.access_log import hide_health_checks
 from app.task_file import media_type
 from app.task_store import StoredTask, TaskStore
-from app.tasks import TaskAnswers, TaskQuestion, TaskSummary
+from app.tasks import TaskAnswers, TaskListItem, TaskQuestion
 
 hide_health_checks()
 
@@ -55,13 +55,17 @@ def find_task(task_id: str) -> StoredTask:
 
 
 @app.get("/api/tasks")
-def list_tasks() -> list[TaskSummary]:
+def list_tasks() -> list[TaskListItem]:
     return [
-        TaskSummary(
+        TaskListItem(
             id=stored.task.id,
             title=stored.task.title,
             subject=stored.task.subject,
             level=stored.task.level,
+            topics=stored.task.topics,
+            year=stored.task.year,
+            paper=stored.task.paper,
+            question_number=stored.task.question_number,
         )
         for stored in store.tasks().values()
     ]

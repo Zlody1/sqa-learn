@@ -73,6 +73,10 @@ def test_lists_tasks_without_blocks() -> None:
         "title": "A triangular garden",
         "subject": "Mathematics",
         "level": "National 5",
+        "topics": ["Trigonometry", "Cosine rule"],
+        "year": None,
+        "paper": None,
+        "question_number": None,
     }
     assert response.json()[-1]["id"] == "kettle-test"
 

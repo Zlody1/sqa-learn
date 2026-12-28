@@ -1,14 +1,15 @@
 .board-page {
   /* Everything drawn on the board uses these, so another theme only has to replace them. */
-  --wall: #d5dade;
-  --frame: #aab3ba;
-  --board: #fdfefe;
-  --ink: #1c2530;
-  --accent: #1552b5;
-  --marks: #b3231b;
-  --fill: #1552b514;
+  --wall: #0d1220;
+  --frame: #35425f;
+  --bar: #080c17;
+  --board: #1a2338;
+  --ink: #e8edf8;
+  --accent: #8ab4ff;
+  --on-accent: #0d1220;
+  --marks: #ffd23f;
+  --fill: #8ab4ff24;
 
-  color-scheme: light;
   box-sizing: border-box;
   min-height: 100vh;
   padding: 1.5rem;
@@ -21,10 +22,11 @@
   box-sizing: border-box;
   max-width: 54rem;
   min-height: calc(100vh - 3rem);
-  padding: 1.75rem 3rem 4rem;
+  padding: 0 3rem 6rem;
+  overflow: clip;
   background: var(--board);
-  border: 10px solid var(--frame);
-  border-radius: 10px;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--frame);
   overflow-wrap: anywhere;
 }
 
@@ -35,15 +37,64 @@
   font-size: 1rem;
 }
 
+.board-page .task-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin: 0 -3rem;
+  padding: 0.6rem 3rem;
+  background: var(--bar);
+}
+
+.board-page .task-bar a {
+  color: #fff;
+}
+
+.board-page .task-bar .back {
+  padding: 0.45rem 1.1rem;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: var(--board);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.board-page .task-bar .back:hover {
+  border-color: var(--accent);
+}
+
+.board-page .back::before {
+  content: "← " / "";
+}
+
+.board-page .path {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+}
+
+.board-page .path a + a::before {
+  display: inline-block;
+  margin-right: 0.5rem;
+  content: "/" / "";
+}
+
 .board-page :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
+.board-page .task-bar a:focus-visible {
+  outline-color: var(--marks);
+  outline-offset: 0;
+}
+
 .board-page h1 {
   margin: 1.5rem 0 0;
-  color: var(--accent);
-  font-size: 2rem;
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .board-page .course {
@@ -73,7 +124,10 @@
 
 .board-page .text-block .marks {
   flex: none;
-  color: var(--marks);
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--marks);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -188,6 +242,11 @@
 }
 
 .board-page img {
+  /* Pictures are made for a light page, so they get a light frame. */
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: #e8edf8;
   display: block;
   max-width: 100%;
   height: auto;
@@ -209,6 +268,12 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+.board-page .answers > button {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .board-page .answer h2 {
@@ -271,18 +336,26 @@
 
   .board-page main {
     min-height: 100vh;
-    padding: 0.75rem 1rem 3rem;
-    border-width: 5px;
+    padding: 0 1rem 6rem;
     border-radius: 0;
+  }
+
+  .board-page .task-bar {
+    margin: 0 -1rem;
+    padding-inline: 1rem;
   }
 
   .board-page h1 {
     margin-top: 1rem;
-    font-size: 1.6rem;
+    font-size: 1.8rem;
   }
 
   .board-page .text-block {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .board-page .text-block .marks {
+    align-self: flex-start;
   }
 }
