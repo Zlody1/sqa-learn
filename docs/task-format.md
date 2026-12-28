@@ -247,15 +247,15 @@ These come from the analysis in [#15](https://github.com/Zlody1/sqa-learn/issues
 rejects them for now**: use `text`, which can already hold all their marking instructions. The fields are
 a first idea and can change until the type is added.
 
-| Type | For | Likely fields | How it could be checked |
-|---|---|---|---|
-| `numbers` | Several numbers that are all needed, such as both solutions of an equation | `accepted` numbers, and whether order matters | Exact rule |
-| `expression` | Algebraic expressions and equations | `accepted` LaTeX, and the form it needs, such as simplified or factorised | SymPy, plus a check of the form |
-| `chemical` | Chemical formulas and equations | `accepted` formulas, and whether multiples, state symbols and charges matter | A rule of our own |
-| `table` | Completing or drawing up a table | Headings, and the accepted answers of each cell | Exact rule for each cell |
-| `drawing` | Diagrams, graphs, and marks on a given picture | `expected`, and a list of what it must show | The learner compares it |
-| `open` | Longer answers marked by how good they are | Levels, each with its marks and a description | The learner or an LLM |
-| `order` | Putting a list in order. In #15, but not in the papers analysed so far | Items, and their right order | Exact rule |
+| Type | For | Likely fields | How it could be checked | Ticket |
+|---|---|---|---|---|
+| `numbers` | Several numbers that are all needed, such as both solutions of an equation | `accepted` numbers, and whether order matters | Exact rule | [#41](https://github.com/Zlody1/sqa-learn/issues/41) |
+| `expression` | Algebraic expressions and equations | `accepted` LaTeX, and the form it needs, such as simplified or factorised | SymPy, plus a check of the form | [#36](https://github.com/Zlody1/sqa-learn/issues/36) |
+| `chemical` | Chemical formulas and equations | `accepted` formulas, and whether multiples, state symbols and charges matter | A rule of our own | [#37](https://github.com/Zlody1/sqa-learn/issues/37) |
+| `table` | Completing or drawing up a table | Headings, and the accepted answers of each cell | Exact rule for each cell | [#40](https://github.com/Zlody1/sqa-learn/issues/40) |
+| `drawing` | Diagrams, graphs, and marks on a given picture | `expected`, and a list of what it must show | The learner compares it | [#38](https://github.com/Zlody1/sqa-learn/issues/38) |
+| `open` | Longer answers marked by how good they are | Levels, each with its marks and a description | The learner or an LLM | [#39](https://github.com/Zlody1/sqa-learn/issues/39) |
+| `order` | Putting a list in order. In #15, but not in the papers analysed so far | Items, and their right order | Exact rule | [#42](https://github.com/Zlody1/sqa-learn/issues/42) |
 
 ## Explanation
 
