@@ -236,6 +236,8 @@
   /* As in .text-block: only a formula too wide for the line makes this scroll. */
   position: relative;
   margin-block: 0.35rem;
+  /* Code keeps its lines and indentation. */
+  white-space: pre-wrap;
 }
 
 .board-page .answer .right-answer {

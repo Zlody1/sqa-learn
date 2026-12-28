@@ -4,7 +4,7 @@ import { getAnswers } from "../api";
 import type { AcceptedNumber, Answer, CommonResponse, Method, Point, Task } from "../tasks";
 import { useLoaded } from "../useLoaded";
 import { BlockView } from "./Board";
-import { InlineText } from "./Latex";
+import { InlineText, Latex } from "./Latex";
 
 const AWARDED = {
   earned: "earned",
@@ -88,7 +88,11 @@ function RightAnswer({ answer }: { answer: Answer }) {
     case "number":
       return (
         <>
-          <AnyOf>{answer.accepted.map(numberText)}</AnyOf>
+          <AnyOf>
+            {answer.accepted.map((number, index) => (
+              <AcceptedValue key={index} number={number} />
+            ))}
+          </AnyOf>
           {answer.unit_required && <p>The unit is needed.</p>}
         </>
       );
@@ -247,8 +251,27 @@ function methodTitle(method: Method, index: number, total: number): string {
   return method.name === null ? title : `${title}: ${method.name}`;
 }
 
-function numberText({ value, tolerance, unit }: AcceptedNumber): string {
-  const show = (number: number) =>
-    number.toLocaleString("en-GB", { maximumFractionDigits: 20 }).replaceAll(",", "\u00a0");
-  return [show(value), tolerance > 0 && `± ${show(tolerance)}`, unit].filter(Boolean).join(" ");
+function AcceptedValue({ number }: { number: AcceptedNumber }) {
+  return (
+    <>
+      <Value value={number.value} />
+      {number.tolerance > 0 && (
+        <>
+          {" ± "}
+          <Value value={number.tolerance} />
+        </>
+      )}
+      {number.unit !== null && ` ${number.unit}`}
+    </>
+  );
+}
+
+/** Very large and very small numbers are in scientific notation, with all their digits. */
+function Value({ value }: { value: number }) {
+  const size = Math.abs(value);
+  if (size !== 0 && (size < 1e-4 || size >= 1e10)) {
+    const [digits, exponent] = value.toExponential().split("e");
+    return <Latex latex={`${digits} \\times 10^{${Number(exponent)}}`} />;
+  }
+  return value.toLocaleString("en-GB", { maximumFractionDigits: 20 }).replaceAll(",", "\u00a0");
 }

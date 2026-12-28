@@ -84,6 +84,30 @@ test("shows every marking instruction of an answer", async () => {
   expect(container.querySelector(".example .katex")).toBeTruthy();
 });
 
+test.each([
+  [6.63e-34, "6.63 \\times 10^{-34}"],
+  [-1.6e-19, "-1.6 \\times 10^{-19}"],
+  [6.02e23, "6.02 \\times 10^{23}"],
+])("shows %s in scientific notation", async (value, latex) => {
+  const accepted = [{ value, tolerance: 0, unit: "J s" }];
+  const container = await show({ ...worked, type: "number", accepted, unit_required: false });
+
+  expect(container.querySelector(".right-answer annotation")?.textContent).toBe(latex);
+  expect(container.querySelector(".right-answer")?.textContent).toMatch(/ J s$/);
+});
+
+test.each([
+  [0, "0"],
+  [0.0001, "0.0001"],
+  [-2.5, "-2.5"],
+  [3000000000, "3\u00a0000\u00a0000\u00a0000"],
+])("shows %s in full", async (value, text) => {
+  const accepted = [{ value, tolerance: 0, unit: null }];
+  const container = await show({ ...worked, type: "number", accepted, unit_required: false });
+
+  expect(container.querySelector(".right-answer")?.textContent).toBe(text);
+});
+
 test("shows points with their references and marks", async () => {
   const container = await show({
     ...shared,
