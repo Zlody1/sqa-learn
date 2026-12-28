@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from app.access_log import hide_health_checks
 from app.task_file import media_type
 from app.task_store import StoredTask, TaskStore
-from app.tasks import TaskQuestion, TaskSummary
+from app.tasks import TaskAnswers, TaskQuestion, TaskSummary
 
 hide_health_checks()
 
@@ -77,6 +77,13 @@ def get_task(task_id: str) -> TaskQuestion:
         level=task.level,
         blocks=task.question,
     )
+
+
+@app.get(
+    "/api/tasks/{task_id}/answers", responses={404: {"description": "Task not found"}}
+)
+def get_answers(task_id: str) -> TaskAnswers:
+    return TaskAnswers(answers=find_task(task_id).task.answers)
 
 
 @app.get(

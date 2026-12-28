@@ -65,3 +65,48 @@ export interface TaskSummary {
 export interface Task extends TaskSummary {
   blocks: Block[];
 }
+
+export interface CommonResponse {
+  response: string;
+  marks: number;
+  awarded: ("earned" | "followed_through" | "lost" | "missing")[];
+}
+
+export interface Method {
+  name: string | null;
+  marks: { reason: string; example: string | null }[];
+}
+
+export interface AcceptedNumber {
+  value: number;
+  tolerance: number;
+  unit: string | null;
+}
+
+export interface Point {
+  accepted: string[];
+  marks: number;
+  references: string[];
+  reference_marks: number;
+}
+
+interface BaseAnswer {
+  part: string | null;
+  expected: ContentBlock[];
+  not_accepted: string[];
+  cancelling: string[];
+  common_responses: CommonResponse[];
+  marking_notes: string[];
+}
+
+interface WorkedAnswer extends BaseAnswer {
+  methods: Method[];
+  /** All the marks when null. */
+  marks_without_working: number | null;
+}
+
+export type Answer =
+  | (WorkedAnswer & { type: "number"; accepted: AcceptedNumber[]; unit_required: boolean })
+  | (WorkedAnswer & { type: "text"; accepted: string[] })
+  | (BaseAnswer & { type: "points"; points: Point[] })
+  | (BaseAnswer & { type: "choice"; correct: string[] });

@@ -1,4 +1,5 @@
 import { getTask } from "./api";
+import { Answers } from "./board/Answers";
 import { Board } from "./board/Board";
 import { useLoaded } from "./useLoaded";
 
@@ -13,7 +14,12 @@ export function TaskPage({ id }: { id: string }) {
         {task.kind === "error" && (
           <p role="alert">This task could not be loaded. Check the address or try again.</p>
         )}
-        {task.kind === "ready" && <Board task={task.value} />}
+        {task.kind === "ready" && (
+          <>
+            <Board task={task.value} />
+            <Answers task={task.value} />
+          </>
+        )}
       </main>
     </div>
   );

@@ -19,7 +19,7 @@ export function Board({ task }: { task: Task }) {
   );
 }
 
-function BlockView({ taskId, block }: { taskId: string; block: Block }) {
+export function BlockView({ taskId, block }: { taskId: string; block: Block }) {
   switch (block.type) {
     case "text":
       return (

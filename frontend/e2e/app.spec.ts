@@ -142,6 +142,21 @@ test("every task page renders cleanly without overflow or broken assets", async 
   }
 });
 
+test("every task shows its answers cleanly", async ({ page, request }) => {
+  const errors = trackErrors(page);
+  const tasks = (await (await request.get("/api/tasks")).json()) as TaskSummary[];
+
+  for (const task of tasks) {
+    await page.goto(`/tasks/${task.id}`);
+    await page.getByRole("button", { name: "Show answers" }).click();
+    await expect(page.locator(".answer").first()).toBeVisible();
+    await expect(page.locator(".broken-formula")).toHaveCount(0);
+    await expect(page.locator(".missing-block")).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("long formula scrolls inside its block on a narrow phone", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "narrow viewport only");
   await page.goto("/tasks/pond-bridge");
