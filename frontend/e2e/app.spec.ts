@@ -32,35 +32,79 @@ async function expectNoHorizontalOverflow(page: Page) {
   ).toBeLessThanOrEqual(overflow.innerWidth);
 }
 
-test("start page lists every task and navigates back and forth", async ({ page, request }) => {
+/** The samples aren't from past papers, and the menu lists only those. */
+async function showSamplesAsPastPaper(page: Page, samples: TaskSummary[]) {
+  const json = samples.map((task) => ({ ...task, year: 2025, paper: "Paper 1" }));
+  await page.route("**/api/tasks", (route) => route.fulfill({ json }));
+}
+
+test("a learner goes from the subjects to a task and back", async ({ page, request }) => {
   const errors = trackErrors(page);
-  const response = await request.get("/api/tasks");
-  expect(response.ok()).toBe(true);
-  const tasks = (await response.json()) as TaskSummary[];
-  expect(tasks.length).toBeGreaterThanOrEqual(3);
+  const samples = (await (await request.get("/api/tasks")).json()) as TaskSummary[];
+  await showSamplesAsPastPaper(page, samples);
+  const subjects = new Set(samples.map((task) => task.subject));
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "SQA Learn" })).toBeVisible();
-
-  for (const task of tasks) {
-    const link = page.locator(`a.task-card[href="/tasks/${task.id}"]`);
-    await expect(link).toBeVisible();
-    await expect(link).toContainText(task.title);
-  }
+  await expect(page.getByRole("heading", { name: "Choose a subject" })).toBeVisible();
+  await expect(page.locator("main .menu-item")).toHaveCount(subjects.size);
   await expectNoHorizontalOverflow(page);
 
-  const first = tasks[0];
-  expect(first).toBeTruthy();
-  if (!first) return;
+  await expect(page.getByRole("link", { name: "National 5" })).toBeHidden();
+  await page.getByRole("link", { name: /^Physics/ }).click();
+  await page.getByRole("link", { name: "Higher" }).click();
+  await expect(page.getByText(/no past papers at Higher yet/)).toBeVisible();
+  await page.getByRole("link", { name: "National 5" }).click();
+  await expect(page).toHaveURL(/\/subjects\/physics\?level=national-5$/);
+  await expect(page.getByRole("heading", { name: "Physics" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 
-  await page.locator(`a.task-card[href="/tasks/${first.id}"]`).click();
-  await expect(page).toHaveURL(new RegExp(`/tasks/${first.id}$`));
-  await expect(page.getByRole("heading", { name: first.title })).toBeVisible();
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await page.getByRole("combobox", { name: "Topic" }).click();
+  await expect(page.getByRole("option", { name: "Heat" })).toBeVisible();
+  await page.keyboard.type("electr");
+  await expect(page.getByRole("option", { name: "Heat" })).toBeHidden();
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole("option", { name: "Electrical energy" }).click();
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(page.getByRole("status")).toHaveText("1 question found");
+  await expectNoHorizontalOverflow(page);
 
-  await page.getByRole("link", { name: "All tasks" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: "SQA Learn" })).toBeVisible();
+  await page.getByRole("link", { name: /Testing a kettle/ }).click();
+  await expect(page.getByRole("heading", { name: "Testing a kettle" })).toBeVisible();
+  await page.getByRole("link", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Topic" })).toHaveValue("Electrical energy");
+  await page.goForward();
+  await page.getByRole("link", { name: "Physics" }).click();
+  await expect(page.getByRole("heading", { name: "Physics" })).toBeVisible();
+  await page.getByRole("link", { name: "Subjects" }).click();
+  await expect(page.getByRole("heading", { name: "Choose a subject" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("Back leads to the subject after opening a question directly", async ({ page }) => {
+  await page.goto("/tasks/kettle-test");
+  await expect(page.getByRole("heading", { name: "Testing a kettle" })).toBeVisible();
+  await page.getByRole("link", { name: "Back", exact: true }).click();
+  await expect(page).toHaveURL(/\/subjects\/physics\?level=national-5$/);
+});
+
+test("a past paper opens with the keyboard and shows its questions", async ({ page }) => {
+  // The samples aren't from past papers.
+  const paper = { subject: "Physics", level: "National 5", topics: ["Waves"], year: 2025, paper: "Paper 1" };
+  await page.route("**/api/tasks", (route) =>
+    route.fulfill({
+      json: [{ ...paper, id: "kettle-test", title: "A question", question_number: "1" }],
+    }),
+  );
+  await page.goto("/subjects/physics");
+  const question = page.getByRole("link", { name: "1. A question" });
+  await expect(page.getByText("2025 Paper 1")).toBeVisible();
+  await expect(question).toBeHidden();
+
+  await page.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(question).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });
 
 test("every task page renders cleanly without overflow or broken assets", async ({

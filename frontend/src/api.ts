@@ -1,4 +1,4 @@
-import type { Answer, Task, TaskSummary } from "./tasks";
+import type { Answer, Task, TaskListItem } from "./tasks";
 
 export interface EchoResponse {
   message: string;
@@ -20,8 +20,8 @@ async function get(path: string): Promise<unknown> {
   return response.json();
 }
 
-export async function getTasks(): Promise<TaskSummary[]> {
-  return (await get("/api/tasks")) as TaskSummary[];
+export async function getTasks(): Promise<TaskListItem[]> {
+  return (await get("/api/tasks")) as TaskListItem[];
 }
 
 export async function getTask(id: string): Promise<Task> {
