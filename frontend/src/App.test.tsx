@@ -137,6 +137,19 @@ test("asks for the answers only when the learner does, and can try again", async
   expect(screen.queryByText("B and C")).toBeNull();
 });
 
+test.each([
+  ["Physics 2025. Copyright © Example.", 1],
+  [null, 0],
+])("shows the source '%s' without pressing anything", async (source, shown) => {
+  window.history.replaceState(null, "", "/tasks/a-task");
+  stubApi({ "/api/tasks/a-task": Response.json({ ...summary, blocks: [], source }) });
+  render(<App />);
+  await screen.findByRole("heading", { name: "A task" });
+
+  expect(screen.queryAllByText(/^Source: /)).toHaveLength(shown);
+  if (source) expect(screen.getByText(`Source: ${source}`)).toBeTruthy();
+});
+
 test("shows an error for an unknown task", async () => {
   window.history.replaceState(null, "", "/tasks/missing");
   stubApi({});

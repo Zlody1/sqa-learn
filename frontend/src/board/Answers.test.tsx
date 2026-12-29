@@ -24,7 +24,7 @@ async function show(answer: Answer, part: string | null = null) {
     id: "t",
     title: "Title",
     subject: "Physics",
-    level: "Higher",
+    level: "Higher", source: null,
     blocks: [{ type: "text", text: "Why?", marks: 2, part }],
   };
   vi.stubGlobal("fetch", () => Promise.resolve(Response.json({ answers: [answer] })));

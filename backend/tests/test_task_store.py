@@ -12,7 +12,9 @@ from tests.test_task_file import CONTENT, PNG
 IMAGE_URL = "/api/tasks/t/media/map.png"
 
 
-def add(folder: Path, name: str = "t.zip", image: bytes = PNG, **changes: str) -> Path:
+def add(
+    folder: Path, name: str = "t.zip", image: bytes = PNG, **changes: str | int
+) -> Path:
     file = folder / name
     write_task(file, CONTENT | changes, {"map.png": image})
     return file
@@ -97,3 +99,15 @@ def test_media_of_a_file_removed_after_lookup(tmp_path: Path) -> None:
     os.remove(file)
 
     assert stored.media("map.png") is None
+
+
+def test_only_past_paper_questions_come_with_their_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add(tmp_path, "paper.zip", id="paper", year=2025, source="Copyright © Example")
+    add(tmp_path, "own.zip", id="own", source="Written for a test")
+    monkeypatch.setattr(main, "store", TaskStore(tmp_path))
+    client = TestClient(main.app)
+
+    assert client.get("/api/tasks/paper").json()["source"] == "Copyright © Example"
+    assert client.get("/api/tasks/own").json()["source"] is None

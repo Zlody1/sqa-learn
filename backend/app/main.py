@@ -80,6 +80,7 @@ def get_task(task_id: str) -> TaskQuestion:
         subject=task.subject,
         level=task.level,
         blocks=task.question,
+        source=task.source if task.from_paper else None,
     )
 
 

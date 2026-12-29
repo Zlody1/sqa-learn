@@ -5,7 +5,8 @@ task file, described in [task-format.md](task-format.md).
 
 **Never commit a paper, its answers or the tasks made from them**, and don't attach them to issues: this
 repo is public. Don't put them on stage either until
-[#21](https://github.com/Zlody1/sqa-learn/issues/21) is settled.
+[#21](https://github.com/Zlody1/sqa-learn/issues/21) is settled. The one exception is in
+[decisions.md](decisions.md#10-only-original-tasks-until-we-have-permission).
 
 ## 1. Make the paper's folder
 
