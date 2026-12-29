@@ -69,6 +69,9 @@ Done:
 - Tasks are read from the folder in `TASKS_DIR` (`backend/app/task_store.py`), without a restart when files
   change. Local default: `sample_tasks/`. Stage: `/srv/sqa-stage/tasks`, mounted into the backend; it
   starts empty (README, "Tasks on the server").
+- Past papers (issue #49): `check-paper` and `add-paper` in `task_tool.py` compare a paper's tasks with the parts
+  and marks of both documents, and add all of them or none (`backend/app/paper.py`, `docs/past-papers.md`).
+  No real paper has been added yet: National 5 Biology 2026 still needs its Section 1 questions.
 - `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't
   commit it.
 

@@ -13,7 +13,7 @@ Unofficial project, not affiliated with or endorsed by Qualifications Scotland (
 | `sample_tasks/` | Original sample tasks, for development and tests |
 | `deploy/` | Staging deploy script and host Nginx site |
 | `.github/workflows/` | CI and staging deployment |
-| `docs/` | [Architecture](docs/architecture.md), [the reasons behind decisions](docs/decisions.md) and the [task file format](docs/task-format.md) |
+| `docs/` | [Architecture](docs/architecture.md), [the reasons behind decisions](docs/decisions.md), the [task file format](docs/task-format.md) and [adding a past paper](docs/past-papers.md) |
 
 ## Run locally
 
@@ -81,7 +81,8 @@ gcloud compute scp sample_tasks/*.zip <vm>:/srv/sqa-stage/tasks/ \
 - **To remove a task,** delete its file.
 - Replace files, not the folder itself, and keep the originals: nothing backs the folder up.
 
-How to make a task file is in the [specification](docs/task-format.md#making-and-checking-files).
+How to make a task file is in the [specification](docs/task-format.md#making-and-checking-files), and how
+to check and add a whole past paper is in [past-papers.md](docs/past-papers.md).
 
 ## Staging logs
 

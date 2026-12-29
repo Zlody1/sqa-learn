@@ -558,6 +558,10 @@ class Task(TaskSummary):
         return sum(block.marks or 0 for block in self._parts())
 
     @property
+    def part_marks(self) -> list[tuple[str | None, int]]:
+        return [(block.part, block.marks or 0) for block in self._parts()]
+
+    @property
     def answer_types(self) -> set[str]:
         return {answer.type for answer in self.answers}
 

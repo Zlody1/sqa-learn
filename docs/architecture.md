@@ -61,7 +61,8 @@ explanation stays in the backend for now.
 
 Task files are in a folder outside the containers, which Compose mounts at `/tasks`. For each request,
 the backend (`task_store.py`) checks which files changed and reads only those, so adding, replacing or
-removing a file needs no restart. The 12 samples in `sample_tasks/` are what development and the tests
+removing a file needs no restart. A whole past paper is checked against its marking instructions and added to
+a folder with a command (`paper.py`, [past-papers.md](past-papers.md)). The 12 samples in `sample_tasks/` are what development and the tests
 use; they aren't in the image.
 
 A question is a list of typed blocks. `frontend/src/tasks.ts` repeats the backend's types by hand, so

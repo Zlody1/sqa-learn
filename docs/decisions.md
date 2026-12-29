@@ -288,6 +288,21 @@ types not added yet are stored as `text`, without losing instructions.
 
 **Remember:** the backend can't tell when an instruction is missing, so whoever makes the task checks.
 
+## 21. Past papers are added with a command
+
+**Choice:** a command on our own computer checks a whole paper and adds it to a tasks folder.
+([#49](https://github.com/Zlody1/sqa-learn/issues/49))
+
+**Why:** the site has no login yet, so anyone could use an upload page.
+
+**Turned down:** an upload page on the site, for now.
+
+**Remember:** the command compares numbers and marks. A person has to compare the content, and the review code
+only shows that they said so. The tools that turn PDFs into tasks are still separate.
+
+**Think again when:** there is a login ([#17](https://github.com/Zlody1/sqa-learn/issues/17)), or teachers add
+tasks ([#24](https://github.com/Zlody1/sqa-learn/issues/24)).
+
 ## Open questions
 
 | Question | Options so far | Where |
