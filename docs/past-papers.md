@@ -69,6 +69,12 @@ TASKS_DIR=<paper folder> uv run uvicorn app.main:app
 
 Open each question from the menu, press "Show answers" and compare both with the original documents.
 
+**Count the pictures too**, on every page of the question. `check-paper` can't notice a missing one, and it is
+easy to overlook a picture on a question's second page. Each picture belongs directly above the question part
+that needs it, or above the first one if several do, even where the paper prints it below, such as an empty
+grid. A picture left out on purpose, for example because it belongs to someone else, needs to be mentioned to
+whoever reviews the paper.
+
 ## 4. Add it
 
 `check-paper` ends with a code for exactly this version of the paper. Giving it says that you compared the
