@@ -3,6 +3,10 @@
 How to add a whole past paper and make sure every answer belongs to its question. Each question is a
 task file, described in [task-format.md](task-format.md).
 
+The `add-past-paper` skill for Claude Code (`.claude/skills/add-past-paper`) does the work before this: it
+downloads the PDFs, makes the task files and `paper.json`, and checks how they display. Steps 3 and 4 still need
+a person.
+
 **Never commit a paper, its answers or the tasks made from them**, and don't attach them to issues: this
 repo is public. Don't put them on stage either until
 [#21](https://github.com/Zlody1/sqa-learn/issues/21) is settled.

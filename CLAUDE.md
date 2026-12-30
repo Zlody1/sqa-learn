@@ -72,6 +72,8 @@ Done:
 - Past papers (issue #49): `check-paper` and `add-paper` in `task_tool.py` compare a paper's tasks with the parts
   and marks of both documents, and add all of them or none (`backend/app/paper.py`, `docs/past-papers.md`).
   No real paper has been added yet: National 5 Biology 2026 still needs its Section 1 questions.
+- Skill `add-past-paper` (issue #55): downloads a paper from the SQA site, makes its tasks and checks how they
+  display. First used for National 5 Mathematics 2026, which is local only and waits for the user's review.
 - `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't
   commit it.
 
@@ -104,7 +106,8 @@ Next steps are in the roadmap (issue #20). Not in a ticket: turn on Docker Deskt
   optional and a task can have an author.
 - Accepted answers aren't secret: we don't certify anyone.
 - An answer holds all the marking instructions for its question part.
-- Tools that parse past papers into tasks are built separately and aren't part of this repo yet.
+- Past papers are turned into tasks with the `add-past-paper` skill (`docs/decisions.md`, 22). The papers
+  themselves stay outside this repo.
 
 ## Assumptions to confirm
 

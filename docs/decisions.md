@@ -29,6 +29,8 @@ don't need an entry.
 | [18](#18-the-task-format-stores-each-fact-once) | The task format stores each fact once | 2026-12-27 |
 | [19](#19-tasks-are-in-a-folder-on-the-server) | Tasks are in a folder on the server | 2026-12-27 |
 | [20](#20-an-answer-holds-all-its-marking-instructions) | An answer holds all its marking instructions | 2026-12-28 |
+| [21](#21-past-papers-are-added-with-a-command) | Past papers are added with a command | 2026-12-29 |
+| [22](#22-a-skill-turns-past-papers-into-tasks) | A skill turns past papers into tasks | 2026-12-30 |
 
 Not decided yet: [open questions](#open-questions).
 
@@ -302,6 +304,17 @@ only shows that they said so. The tools that turn PDFs into tasks are still sepa
 
 **Think again when:** there is a login ([#17](https://github.com/Zlody1/sqa-learn/issues/17)), or teachers add
 tasks ([#24](https://github.com/Zlody1/sqa-learn/issues/24)).
+
+## 22. A skill turns past papers into tasks
+
+**Choice:** a Claude Code skill in this repo, `.claude/skills/add-past-paper`, has the steps and scripts for
+downloading a paper and making its tasks. ([#55](https://github.com/Zlody1/sqa-learn/issues/55))
+
+**Why:** every paper will be added this way, so the steps shouldn't be worked out again each time. Claude reads
+the pages as pictures, because the text in the PDFs loses powers, fractions and signs.
+
+**Remember:** the skill holds only the method. Papers and what is made from them stay outside the repo, a person
+still compares the questions with the answers, and stage still waits for permission (decision 10).
 
 ## Open questions
 
