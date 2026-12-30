@@ -7,7 +7,7 @@ import { Board } from "./Board";
 afterEach(cleanup);
 
 function show(...blocks: Block[]) {
-  const task = { id: "t", title: "Title", subject: "Physics", level: "Higher", blocks };
+  const task = { id: "t", title: "Title", subject: "Physics", level: "Higher", source: null, blocks };
   return render(<Board task={task} />).container;
 }
 

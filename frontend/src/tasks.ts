@@ -72,6 +72,8 @@ export interface TaskListItem extends TaskSummary {
 
 export interface Task extends TaskSummary {
   blocks: Block[];
+  /** Where a past paper question is from, with its acknowledgement; null for others. */
+  source: string | null;
 }
 
 export interface CommonResponse {

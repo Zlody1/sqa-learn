@@ -323,6 +323,14 @@
   border-left: 3px solid var(--frame);
 }
 
+.board-page .source {
+  max-width: 38rem;
+  margin: 2.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 2px solid var(--frame);
+  font-size: 1rem;
+}
+
 .board-page .missing-block {
   margin: 1.5rem 0;
   padding: 0.25rem 1rem;

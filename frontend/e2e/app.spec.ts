@@ -143,6 +143,18 @@ test("every picture of a task is shown above its own question", async ({ page })
   await expectNoHorizontalOverflow(page);
 });
 
+test("a past paper question shows its acknowledgement", async ({ page }) => {
+  // The samples aren't from past papers.
+  const source = `Made-up paper. ${"This content is acknowledged. ".repeat(8)}`.trim();
+  await page.route("**/api/tasks/kettle-test", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), source } });
+  });
+  await page.goto("/tasks/kettle-test");
+  await expect(page.getByText(`Source: ${source}`)).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
+
 test("every task page renders cleanly without overflow or broken assets", async ({
   page,
   request,

@@ -71,7 +71,9 @@ Done:
   starts empty (README, "Tasks on the server").
 - Past papers (issue #49): `check-paper` and `add-paper` in `task_tool.py` compare a paper's tasks with the parts
   and marks of both documents, and add all of them or none (`backend/app/paper.py`, `docs/past-papers.md`).
-  No real paper has been added yet: National 5 Biology 2026 still needs its Section 1 questions.
+  National 5 Biology 2026 still needs its Section 1 questions; Section 2 is on stage before the reply in #21, an
+  exception decided by the user (`docs/decisions.md`, 10). Its files are outside the repo, in `~/sqa-tasks`.
+- Past paper questions show their `source` with the acknowledgement on the task page (issue #51).
 - `frontend/design/` holds static design drafts with past paper wording: it's in `.gitignore`, don't
   commit it.
 

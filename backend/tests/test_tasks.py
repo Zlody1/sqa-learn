@@ -93,6 +93,7 @@ def test_returns_question_without_answers(task_id: str) -> None:
         "subject": task.subject,
         "level": task.level,
         "blocks": [block.model_dump(mode="json") for block in task.question],
+        "source": None,
     }
 
 

@@ -30,6 +30,7 @@ export function TaskPage({ id }: { id: string }) {
           <>
             <Board task={task.value} />
             <Answers task={task.value} />
+            {task.value.source && <p className="source">Source: {task.value.source}</p>}
           </>
         )}
       </main>
