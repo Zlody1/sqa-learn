@@ -107,6 +107,42 @@ test("a past paper opens with the keyboard and shows its questions", async ({ pa
   await expectNoHorizontalOverflow(page);
 });
 
+test("every picture of a task is shown above its own question", async ({ page }) => {
+  // No sample has a picture for each question, so its own picture is used twice.
+  await page.route("**/api/tasks/island-map", async (route) => {
+    const response = await route.fetch();
+    const task = await response.json();
+    const picture = task.blocks.find((block: { type: string }) => block.type === "image");
+    const question = (text: string) => ({ type: "text", text, marks: 1, part: null });
+    const blocks = [
+      { ...picture, description: "First picture" },
+      question("(a) First question"),
+      { ...picture, description: "Second picture" },
+      question("(b) Second question"),
+    ];
+    await route.fulfill({ response, json: { ...task, blocks } });
+  });
+  await page.goto("/tasks/island-map");
+
+  const inOrder = [
+    page.getByRole("img", { name: "First picture" }),
+    page.getByText("(a) First question"),
+    page.getByRole("img", { name: "Second picture" }),
+    page.getByText("(b) Second question"),
+  ];
+  let previousBottom = 0;
+  for (const item of inOrder) {
+    await expect(item).toBeVisible();
+    const { top, bottom } = await item.evaluate((element) => element.getBoundingClientRect());
+    expect(top).toBeGreaterThanOrEqual(previousBottom);
+    previousBottom = bottom;
+  }
+  for (const picture of await page.locator("article img").all()) {
+    await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+  }
+  await expectNoHorizontalOverflow(page);
+});
+
 test("every task page renders cleanly without overflow or broken assets", async ({
   page,
   request,
