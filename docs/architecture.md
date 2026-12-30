@@ -92,7 +92,7 @@ goes in `Drawing` in `Diagram.tsx`, with its name in `KNOWN_SHAPES`. An answer t
 | Address | Shows |
 |---|---|
 | `/` | Every subject |
-| `/subjects/{subject}` | The subject's past papers, with a choice of level and a topic search |
+| `/subjects/{subject}` | The subject's past papers, with a choice of level, a topic search and a list of all topics |
 | `/tasks/{id}` | A task on the board |
 | `/api-check` | A form that calls `/api/echo`, for checking by hand; nothing links to it |
 

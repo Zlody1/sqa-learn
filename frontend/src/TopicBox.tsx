@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 
 interface Props {
   text: string;
-  /** Topics that fit the text, best first. */
+  /** Topics that match the text, best first. */
   topics: string[];
   onSearch: (text: string) => void;
 }
@@ -11,7 +11,7 @@ function keepInView(option: HTMLElement | null) {
   option?.scrollIntoView({ block: "nearest" });
 }
 
-/** A text box whose dropdown suggests topics, and matching ones while the learner types. */
+/** A text box whose dropdown shows matching topics while the learner types. */
 export function TopicBox({ text, topics, onSearch }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -38,7 +38,7 @@ export function TopicBox({ text, topics, onSearch }: Props) {
       else if (active === -1 && step === -1) setActive(topics.length - 1);
       else setActive((active + step + topics.length) % topics.length);
     } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-      const topic = topics[active] ?? (searching ? topics[0] : undefined);
+      const topic = topics[active] ?? topics[0];
       if (topic !== undefined) choose(topic);
     } else if (event.key === "Escape") {
       show(false);
@@ -60,7 +60,7 @@ export function TopicBox({ text, topics, onSearch }: Props) {
             aria-activedescendant={shown && active >= 0 ? `topic-${active}` : undefined}
             autoComplete="off"
             maxLength={100}
-            placeholder="Type or choose a topic"
+            placeholder="Type a topic"
             value={text}
             onChange={(event) => {
               onSearch(event.target.value);
@@ -74,12 +74,8 @@ export function TopicBox({ text, topics, onSearch }: Props) {
           {shown && (
             // Without this, pressing the mouse would close the list before the click counts.
             <div className="topic-options" onMouseDown={(event) => event.preventDefault()}>
-              <p aria-hidden="true">{searching ? "Matching topics" : "Suggested topics"}</p>
-              <ul
-                id="topic-options"
-                role="listbox"
-                aria-label={searching ? "Matching topics" : "Suggested topics"}
-              >
+              <p aria-hidden="true">Matching topics</p>
+              <ul id="topic-options" role="listbox" aria-label="Matching topics">
                 {topics.map((topic, index) => (
                   <li
                     key={topic}

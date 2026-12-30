@@ -310,12 +310,67 @@ main > .menu-list .detail {
   color: var(--on-accent);
 }
 
+.menu-page .all-topics h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.all-topics ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.all-topics li {
+  max-width: 100%;
+}
+
+.all-topics button {
+  max-width: 100%;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.all-topics button:hover {
+  border-color: var(--accent);
+}
+
+.all-topics button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.all-topics button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
 .menu-page .found {
   margin: 0.75rem 0 0;
   color: var(--quiet);
 }
 
 @media (max-width: 40rem) {
+  /* Many topics scroll here, so the questions below stay within reach. The padding is for the focus outline. */
+  .all-topics ul {
+    max-height: 45vh;
+    margin: 0 -5px;
+    padding: 5px;
+    overflow-y: auto;
+  }
+
   .menu-page h1 {
     font-size: 2rem;
   }

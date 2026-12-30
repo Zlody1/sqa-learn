@@ -5,11 +5,12 @@ import "./menu.css";
 import {
   isFromPaper,
   levelsToOffer,
+  matchingTopics,
   onTopic,
   papersOf,
   slug,
   subjectsOf,
-  topicsToOffer,
+  topicsOf,
   type Paper,
 } from "./papers";
 import type { TaskListItem } from "./tasks";
@@ -152,7 +153,8 @@ function TopicSearch({ tasks }: { tasks: TaskListItem[] }) {
 
   return (
     <>
-      <TopicBox text={text} topics={topicsToOffer(tasks, text)} onSearch={search} />
+      <TopicBox text={text} topics={matchingTopics(tasks, text)} onSearch={search} />
+      <AllTopics topics={topicsOf(tasks)} text={text} onSearch={search} />
       <p className="found" role="status">
         {searching &&
           (found.length === 0
@@ -161,6 +163,33 @@ function TopicSearch({ tasks }: { tasks: TaskListItem[] }) {
       </p>
       {found.length > 0 && <Papers tasks={found} open={searching} />}
     </>
+  );
+}
+
+/** Every topic as a button. Pressing the chosen one again shows all questions. */
+function AllTopics(props: { topics: string[]; text: string; onSearch: (text: string) => void }) {
+  const wanted = props.text.trim().toLowerCase();
+  if (props.topics.length === 0) return null;
+  return (
+    <section className="all-topics" aria-labelledby="topics-title">
+      <h2 id="topics-title">All topics</h2>
+      <ul>
+        {props.topics.map((topic) => {
+          const chosen = topic.toLowerCase() === wanted;
+          return (
+            <li key={topic}>
+              <button
+                type="button"
+                aria-pressed={chosen}
+                onClick={() => props.onSearch(chosen ? "" : topic)}
+              >
+                {topic}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

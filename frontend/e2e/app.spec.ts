@@ -59,8 +59,14 @@ test("a learner goes from the subjects to a task and back", async ({ page, reque
   await expectNoHorizontalOverflow(page);
 
   await expect(page.getByRole("listbox")).toBeHidden();
+  const heat = page.getByRole("button", { name: "Heat", exact: true });
+  await heat.click();
+  await expect(heat).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/topic=Heat/);
+  await heat.press("Enter");
+  await expect(heat).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("combobox", { name: "Topic" }).click();
-  await expect(page.getByRole("option", { name: "Heat" })).toBeVisible();
+  await expect(page.getByRole("listbox")).toBeHidden();
   await page.keyboard.type("electr");
   await expect(page.getByRole("option", { name: "Heat" })).toBeHidden();
   await expectNoHorizontalOverflow(page);

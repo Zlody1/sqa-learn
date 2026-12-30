@@ -1,6 +1,6 @@
 import type { TaskListItem } from "./tasks";
 
-const MAX_TOPICS = 8;
+const MAX_MATCHES = 8;
 
 /** The levels that are always offered; others are added when there are tasks for them. */
 const MAIN_LEVELS = ["National 4", "National 5", "Higher"];
@@ -28,9 +28,15 @@ export function subjectsOf(tasks: TaskListItem[]): string[] {
   return [...new Set(tasks.map((task) => task.subject))].sort((a, b) => a.localeCompare(b));
 }
 
-/** Topics to offer: the most common ones or, with a text, those that match it. */
-export function topicsToOffer(tasks: TaskListItem[], text: string): string[] {
+/** Every topic of the tasks, in alphabetical order. */
+export function topicsOf(tasks: TaskListItem[]): string[] {
+  return [...new Set(tasks.flatMap((task) => task.topics))].sort((a, b) => a.localeCompare(b));
+}
+
+/** The topics that match the text best; none without a text. */
+export function matchingTopics(tasks: TaskListItem[], text: string): string[] {
   const wanted = text.trim().toLowerCase();
+  if (wanted === "") return [];
   const uses = new Map<string, number>();
   for (const topic of tasks.flatMap((task) => task.topics)) {
     uses.set(topic, (uses.get(topic) ?? 0) + 1);
@@ -46,7 +52,7 @@ export function topicsToOffer(tasks: TaskListItem[], text: string): string[] {
         (uses.get(b) ?? 0) - (uses.get(a) ?? 0) ||
         a.localeCompare(b),
     )
-    .slice(0, MAX_TOPICS);
+    .slice(0, MAX_MATCHES);
 }
 
 /** Tasks on the topic with this name or, if there is none, on any topic that matches. */

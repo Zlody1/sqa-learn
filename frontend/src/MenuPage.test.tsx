@@ -101,8 +101,7 @@ test("lists a subject's papers newest first, with questions in number order", as
   const links = [...papers.querySelectorAll("a")].map((link) => link.getAttribute("href"));
   expect(links).toEqual(["/tasks/two", "/tasks/ten", "/tasks/p2", "/tasks/old"]);
   expect(document.querySelector('a[href="/tasks/own"]')).toBeNull();
-  fireEvent.click(box());
-  expect(screen.queryByRole("option", { name: "Hidden" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Hidden" })).toBeNull();
 });
 
 test("shows only the chosen level of a subject", async () => {
@@ -119,37 +118,72 @@ const topical = [
   item("d", { topics: ["Microwaves"] }),
   item("e", { topics: ["Space"], level: "Higher" }),
 ];
-const offered = (title: string) =>
-  within(screen.getByRole("listbox", { name: title }))
+const matching = () =>
+  within(screen.getByRole("listbox", { name: "Matching topics" }))
     .getAllByRole("option")
     .map((option) => option.textContent);
+const allTopics = () =>
+  within(screen.getByRole("region", { name: "All topics" })).getAllByRole("button");
+const chosenTopics = () =>
+  allTopics()
+    .filter((button) => button.getAttribute("aria-pressed") === "true")
+    .map((button) => button.textContent);
 const questions = () =>
-  [...document.querySelectorAll("section a")].map((link) => link.getAttribute("href"));
+  [...document.querySelectorAll(".paper a")].map((link) => link.getAttribute("href"));
 const box = () => screen.getByRole<HTMLInputElement>("combobox", { name: "Topic" });
 
-test("suggests the level's topics, most common first, until the learner types", async () => {
+test("lists all the level's topics below the box, and matching ones while typing", async () => {
   await open("/subjects/physics", topical);
-  expect(screen.queryByRole("listbox")).toBeNull();
-
-  fireEvent.click(box());
-  expect(offered("Suggested topics")).toEqual(["Waves", "Electric fields", "Heat", "Microwaves"]);
+  const all = ["Electric fields", "Heat", "Microwaves", "Waves"];
+  expect(allTopics().map((button) => button.textContent)).toEqual(all);
+  expect(chosenTopics()).toEqual([]);
   expect(questions()).toHaveLength(4);
 
+  fireEvent.click(box());
+  fireEvent.keyDown(box(), { key: "ArrowDown" });
+  expect(screen.queryByRole("listbox")).toBeNull();
+
   fireEvent.change(box(), { target: { value: "WAV" } });
-  expect(offered("Matching topics")).toEqual(["Waves", "Microwaves"]);
+  expect(matching()).toEqual(["Waves", "Microwaves"]);
+  expect(allTopics()).toHaveLength(4);
   expect(questions()).toEqual(["/tasks/a", "/tasks/b", "/tasks/d"]);
   expect(screen.getByRole("status").textContent).toBe("3 questions found");
   expect(document.querySelector("details")?.open).toBe(true);
 
   fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-  expect(offered("Suggested topics")).toHaveLength(4);
+  expect(screen.queryByRole("listbox")).toBeNull();
   expect(document.querySelector("details")?.open).toBe(false);
 });
 
-test("choosing a topic shows only its questions and keeps it in the address", async () => {
+test("every topic is listed, however many there are", async () => {
+  const topics = Array.from({ length: 40 }, (_, index) => `Topic ${index}`);
+  await open("/subjects/physics", [item("a", { topics })]);
+
+  expect(allTopics()).toHaveLength(40);
+});
+
+test("a topic from the list is chosen, and chosen again to show everything", async () => {
+  await open("/subjects/physics?level=national-5", topical);
+  const waves = screen.getByRole("button", { name: "Waves" });
+
+  fireEvent.click(waves);
+  expect(box().value).toBe("Waves");
+  expect(chosenTopics()).toEqual(["Waves"]);
+  expect(questions()).toEqual(["/tasks/a", "/tasks/b"]);
+  expect(window.location.search).toBe("?level=national-5&topic=Waves");
+  expect(screen.queryByRole("listbox")).toBeNull();
+
+  fireEvent.click(waves);
+  expect(box().value).toBe("");
+  expect(chosenTopics()).toEqual([]);
+  expect(questions()).toHaveLength(4);
+  expect(window.location.search).toBe("?level=national-5");
+});
+
+test("choosing a matching topic shows only its questions and keeps it in the address", async () => {
   await open("/subjects/physics?level=national-5", topical);
 
-  fireEvent.click(box());
+  fireEvent.change(box(), { target: { value: "wav" } });
   fireEvent.click(screen.getByRole("option", { name: "Waves" }));
 
   expect(screen.queryByRole("listbox")).toBeNull();
@@ -160,6 +194,7 @@ test("choosing a topic shows only its questions and keeps it in the address", as
 
   await open("/subjects/physics?topic=Heat", topical);
   expect(box().value).toBe("Heat");
+  expect(chosenTopics()).toEqual(["Heat"]);
   expect(questions()).toEqual(["/tasks/b"]);
 });
 
@@ -168,7 +203,7 @@ test("a topic typed in full comes before longer ones", async () => {
   await open("/subjects/physics", [item("a", sector), item("b", sector), item("c", { topics: ["Area"] })]);
 
   fireEvent.change(box(), { target: { value: "area" } });
-  expect(offered("Matching topics")).toEqual(["Area", "Area of a sector"]);
+  expect(matching()).toEqual(["Area", "Area of a sector"]);
   fireEvent.keyDown(box(), { key: "Enter" });
   expect(questions()).toEqual(["/tasks/c"]);
 });
@@ -180,22 +215,23 @@ test("the dropdown works with the arrow keys and Escape", async () => {
   const press = (key: string) => fireEvent.keyDown(box(), { key });
   const active = () => screen.queryByRole("option", { selected: true })?.textContent;
 
-  fireEvent.focus(box());
+  // Matches "Electric fields", "Waves", "Heat" and "Microwaves", in this order.
+  fireEvent.change(box(), { target: { value: "e" } });
   press("ArrowDown");
   press("ArrowDown");
-  expect(active()).toBe("Electric fields");
+  expect(active()).toBe("Waves");
   expect(box().getAttribute("aria-activedescendant")).toBe("topic-1");
   press("ArrowUp");
   press("ArrowUp");
   expect(active()).toBe("Microwaves");
   press("Escape");
   expect(screen.queryByRole("listbox")).toBeNull();
-  expect(box().value).toBe("");
+  expect(box().value).toBe("e");
 
   press("ArrowDown");
   press("ArrowDown");
   press("Enter");
-  expect(box().value).toBe("Waves");
+  expect(box().value).toBe("Electric fields");
 
   fireEvent.click(box());
   fireEvent.blur(box());

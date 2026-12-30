@@ -57,8 +57,8 @@ Done:
   (`assemble`, `check`, `schema`) in `task_tool.py`. 12 original samples are in
   `sample_tasks/`; to change one, unpack it, edit it and assemble it again. The API
   doesn't send explanations yet (#6).
-- Menu (issue #46): `/` lists the subjects, and `/subjects/<subject>` has a level choice, a topic search and
-  the past papers (`frontend/src/MenuPage.tsx`). The echo form moved to `/api-check`.
+- Menu (issue #46): `/` lists the subjects, and `/subjects/<subject>` has a level choice, a topic search,
+  all topics as buttons (issue #58) and the past papers (`frontend/src/MenuPage.tsx`). The echo form moved to `/api-check`.
   Tasks that aren't from a past paper, such as the samples, aren't listed but open at `/tasks/<id>`.
   The whole site has one dark design, chosen by the user from several; colours are variables at the top of
   `menu.css` and `board.css`.
