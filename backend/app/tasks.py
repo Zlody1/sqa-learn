@@ -464,6 +464,8 @@ class TaskQuestion(TaskSummary):
     """What a learner gets: the question without its answers and explanation."""
 
     blocks: list[Block]
+    # Where a past paper question is from, with its acknowledgement; None for others.
+    source: str | None
 
 
 class TaskAnswers(Model):
@@ -502,8 +504,7 @@ class Task(TaskSummary):
 
     @model_validator(mode="after")
     def check_source(self) -> Self:
-        from_paper = (self.year, self.paper, self.question_number) != (None, None, None)
-        if from_paper and self.source is None:
+        if self.from_paper and self.source is None:
             raise ValueError("a past paper task needs a source")
         return self
 
@@ -552,6 +553,10 @@ class Task(TaskSummary):
                 yield block
 
     # Worked out instead of stored, so they can't disagree with the content.
+
+    @property
+    def from_paper(self) -> bool:
+        return (self.year, self.paper, self.question_number) != (None, None, None)
 
     @property
     def marks(self) -> int:

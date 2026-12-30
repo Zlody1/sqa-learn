@@ -161,6 +161,10 @@ acknowledgement doesn't count as permission, and photos or texts by others need 
 **Remember:** this includes screenshots in GitHub issues. Once allowed, the tasks will be shown
 openly; we have no wish to hide them.
 
+**Exception (2026-12-29):** Section 2 of National 5 Biology 2026 is on stage, with its acknowledgement, before
+the reply. The user decided this because the project has no income and the self-certification form was sent.
+It isn't permission: take it down or change it if they refuse or set conditions. Other papers still wait.
+
 ## 11. OAuth 2 login, without passwords
 
 **Choice:** learners log in through providers they already use. There is no password of our own.

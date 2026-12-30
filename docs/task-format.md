@@ -64,7 +64,7 @@ lowercase letters, digits and single hyphens, such as `pond-bridge`.
 | `year` | integer, 1900-2100 | no | Year of the past paper. Leave out for other tasks |
 | `paper` | text, up to 100 | no | Which paper that year, such as `Paper 1` |
 | `question_number` | string, up to 20 | no | Number in the paper, such as `7` or `12(b)`. Letters, digits and round brackets |
-| `source` | text, up to 500 | for past papers | Where the task comes from, with any acknowledgement it needs. Required with `year`, `paper` or `question_number` |
+| `source` | text, up to 500 | for past papers | Where the task comes from, with any acknowledgement it needs. Shown under past paper questions. Required with `year`, `paper` or `question_number` |
 | `author` | text, up to 100 | no | Who wrote the task, such as a teacher. A name that may be shown publicly, never an email address or other contact details |
 | `modified` | string | yes | When the content last changed, in UTC: `2026-12-26T14:30:00Z` |
 | `question` | list of 1-200 [blocks](#blocks) | yes | What the learner sees, in order |

@@ -109,7 +109,7 @@ The site has one dark design, whatever the device's setting. Its colours are var
 | Endpoint | Returns |
 |---|---|
 | `GET /api/tasks` | Title, subject, level, topics and past paper of every task, without blocks |
-| `GET /api/tasks/{id}` | One task's question, without answers or explanation, or 404 |
+| `GET /api/tasks/{id}` | One task's question, without answers or explanation, or 404. A past paper question comes with its `source`, which the page shows |
 | `GET /api/tasks/{id}/answers` | The task's answers with all their marking instructions, or 404 |
 | `GET /api/tasks/{id}/media/{path}` | A media file from the task's zip, or 404. Browsers ask each time whether their copy is still right |
 | `GET /api/health` | `{"status": "ok"}`, used by the container health check |
